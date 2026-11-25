@@ -175,7 +175,7 @@ export default function StudentsListPage() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher un élève…"
+              placeholder="Rechercher un élève…" aria-label="Rechercher un élève"
               style={{ maxWidth: 220 }}
             />
             <Select value={classFilter} onChange={(e) => setClassFilter(e.target.value)} style={{ maxWidth: 200 }}>

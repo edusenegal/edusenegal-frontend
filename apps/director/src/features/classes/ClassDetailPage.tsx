@@ -321,7 +321,7 @@ export default function ClassDetailPage() {
                     <Input
                       value={studentSearch}
                       onChange={(e) => setStudentSearch(e.target.value)}
-                      placeholder="Rechercher un élève…"
+                      placeholder="Rechercher un élève…" aria-label="Rechercher un élève"
                       style={{ maxWidth: 220 }}
                     />
                     <Button variant="primary" size="sm" onClick={() => setStudentFormOpen(true)}>

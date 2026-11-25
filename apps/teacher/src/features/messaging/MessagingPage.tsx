@@ -233,7 +233,7 @@ export default function MessagingPage() {
                         onSend();
                       }
                     }}
-                    placeholder="Votre message…"
+                    placeholder="Votre message…" aria-label="Votre message"
                     style={{ flex: 1 }}
                   />
                   <Button variant="primary" size="sm" loading={sendMutation.isPending} onClick={onSend}>

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { BrandingGate } from '@/app/BrandingGate';
 import { Toaster } from '@/components/ui/Toast/Toast';
 import { Providers } from '@/app/providers';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary/ErrorBoundary';
 import { initTheme } from '@/utils/theme';
 import '@/styles/global.css';
 import { startPushLifecycle } from '@/services/push/bootstrap';
@@ -21,10 +22,12 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <BrowserRouter>
-      <Providers>
-        <BrandingGate />
-        <Toaster />
-      </Providers>
+      <ErrorBoundary>
+        <Providers>
+          <BrandingGate />
+          <Toaster />
+        </Providers>
+      </ErrorBoundary>
     </BrowserRouter>
   </StrictMode>,
 );

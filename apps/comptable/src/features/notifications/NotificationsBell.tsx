@@ -104,7 +104,7 @@ export function NotificationsBell() {
 
       {open ? (
         <>
-          <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 40 }} />
+          <button onClick={() => setOpen(false)} aria-label="Fermer les notifications" style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'transparent', border: 'none', cursor: 'default' }} />
           <div
             style={{
               position: 'absolute', right: 0, top: 'calc(100% + 8px)', width: 340, maxHeight: 440,

@@ -37,7 +37,7 @@ function SubjectCheckboxList({
             cursor: 'pointer',
           }}
         >
-          <input type="checkbox" checked={selectedIds.includes(sub.id)} onChange={() => onToggle(sub.id)} />
+          <input type="checkbox" checked={selectedIds.includes(sub.id)} onChange={() => onToggle(sub.id)} aria-label={sub.name} />
           {sub.nom}
         </label>
       ))}

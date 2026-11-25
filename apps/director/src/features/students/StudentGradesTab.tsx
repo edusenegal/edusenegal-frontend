@@ -165,7 +165,7 @@ export function StudentGradesTab({ studentId }: Props) {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3-3" />
           </svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Filtrer une matière…" autoComplete="off" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Filtrer une matière…" aria-label="Filtrer une matière" autoComplete="off" />
         </label>
       </div>
 

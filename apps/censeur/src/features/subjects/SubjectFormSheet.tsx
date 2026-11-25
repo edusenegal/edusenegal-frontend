@@ -81,7 +81,7 @@ export function SubjectFormSheet({ open, onClose }: SubjectFormSheetProps) {
         <Input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. Sciences de la Vie et de la Terre" />
       </Field>
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, marginTop: 4 }}>
-        <input type="checkbox" checked={optionnelle} onChange={(e) => setOptionnelle(e.target.checked)} />
+        <input type="checkbox" checked={optionnelle} onChange={(e) => setOptionnelle(e.target.checked)} aria-label="Matière optionnelle" />
         Matière optionnelle
       </label>
       {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, marginTop: 8 }}>{error}</p> : null}

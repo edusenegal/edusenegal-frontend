@@ -266,7 +266,7 @@ export default function PaymentsPage() {
           <Card padded>
             <CardHeader title="1 · Choisir la classe" />
             <Field label="Rechercher une classe">
-              <Input value={classSearch} onChange={(e) => setClassSearch(e.target.value)} placeholder="Ex: Terminale S2" />
+              <Input value={classSearch} onChange={(e) => setClassSearch(e.target.value)} placeholder="Ex: Terminale S2" aria-label="Rechercher une classe" />
             </Field>
             <StateView
               loading={classesQuery.isLoading}
@@ -312,7 +312,7 @@ export default function PaymentsPage() {
               }
             />
             <Field label="Rechercher un élève">
-              <Input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} placeholder="Nom ou prénom" />
+              <Input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} placeholder="Nom ou prénom" aria-label="Rechercher un élève" />
             </Field>
             <StateView
               loading={allStudentsQuery.isLoading}

@@ -190,7 +190,7 @@ export default function LeavesPage() {
 
       {attachment ? (
         <>
-          <div onClick={() => setAttachment(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 80 }} />
+          <button onClick={() => setAttachment(null)} aria-label="Fermer la pièce jointe" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 80, border: 'none', cursor: 'pointer' }} />
           <div
             role="dialog"
             aria-modal="true"

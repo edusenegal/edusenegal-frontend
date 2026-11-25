@@ -270,7 +270,7 @@ export default function SignaturesPage() {
       <Card>
         <CardHeader
           title="Documents signés"
-          action={<Input id="doc-search" placeholder="Rechercher…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 220 }} />}
+          action={<Input id="doc-search" placeholder="Rechercher…" aria-label="Rechercher un document" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 220 }} />}
         />
         {downloadMutation.error ? (
           <p style={{ color: 'var(--color-danger)', fontSize: 13, marginTop: 8 }}>

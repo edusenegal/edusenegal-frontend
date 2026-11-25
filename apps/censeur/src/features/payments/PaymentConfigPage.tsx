@@ -218,7 +218,7 @@ export default function PaymentConfigPage() {
               <CardHeader title="Options avancées" />
               <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                  <input type="checkbox" checked={installmentAllowed} onChange={(e) => setInstallmentAllowed(e.target.checked)} />
+                  <input type="checkbox" checked={installmentAllowed} onChange={(e) => setInstallmentAllowed(e.target.checked)} aria-label="Autoriser le paiement en tranches" />
                   Paiement en plusieurs fois autorisé
                 </label>
                 {installmentAllowed ? (
@@ -234,7 +234,7 @@ export default function PaymentConfigPage() {
                   </Field>
                 ) : null}
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                  <input type="checkbox" checked={deferredAllowed} onChange={(e) => setDeferredAllowed(e.target.checked)} />
+                  <input type="checkbox" checked={deferredAllowed} onChange={(e) => setDeferredAllowed(e.target.checked)} aria-label="Autoriser le paiement différé" />
                   Report de paiement autorisé
                 </label>
                 {deferredAllowed ? (
@@ -265,7 +265,7 @@ export default function PaymentConfigPage() {
               <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {(Object.keys(CHANNEL_LABELS) as PaymentChannel[]).map((channel) => (
                   <label key={channel} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                    <input type="checkbox" checked={enabledChannels.has(channel)} onChange={() => toggleChannel(channel)} />
+                    <input type="checkbox" checked={enabledChannels.has(channel)} onChange={() => toggleChannel(channel)} aria-label={channel} />
                     {CHANNEL_LABELS[channel]}
                   </label>
                 ))}
