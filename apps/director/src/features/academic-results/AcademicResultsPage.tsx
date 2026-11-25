@@ -265,26 +265,31 @@ export default function AcademicResultsPage() {
   // indépendants côté backend (SignatureAction), mais chacun ne refait que
   // ce qui manque encore pour ce document — rejouer l'action sur un
   // document déjà signé-et-cacheté ne fait donc rien d'inutile.
-  const signAndCachetMutation = useMutation({
+  const signStudentMutation = useMutation({
     mutationFn: async (studentId: string) => {
       const period = `t${semesterNumber}` as BulletinPeriod['key'];
-      if (!signedBulletinByStudent.has(studentId)) {
-        await signatures.signForStudent(studentId, 'Bulletin', period, 'SIGNATURE');
-      }
-      if (!cachetedBulletinByStudent.has(studentId)) {
-        await signatures.signForStudent(studentId, 'Bulletin', period, 'CACHET');
-      }
+      await signatures.signForStudent(studentId, 'Bulletin', period, 'SIGNATURE');
     },
     onSuccess: invalidateSignedBulletins,
   });
-  const signAndCachetClassBulletinsMutation = useMutation({
+  const cachetStudentMutation = useMutation({
+    mutationFn: async (studentId: string) => {
+      const period = `t${semesterNumber}` as BulletinPeriod['key'];
+      await signatures.signForStudent(studentId, 'Bulletin', period, 'CACHET');
+    },
+    onSuccess: invalidateSignedBulletins,
+  });
+  const signClassBulletinsMutation = useMutation({
     mutationFn: async () => {
       const period = `t${semesterNumber}` as BulletinPeriod['key'];
-      const [sign, cachet] = await Promise.all([
-        signatures.signBulk(classId, period, 'SIGNATURE'),
-        signatures.signBulk(classId, period, 'CACHET'),
-      ]);
-      return { signed: sign.signed, cacheted: cachet.signed };
+      return signatures.signBulk(classId, period, 'SIGNATURE');
+    },
+    onSuccess: invalidateSignedBulletins,
+  });
+  const cachetClassBulletinsMutation = useMutation({
+    mutationFn: async () => {
+      const period = `t${semesterNumber}` as BulletinPeriod['key'];
+      return signatures.signBulk(classId, period, 'CACHET');
     },
     onSuccess: invalidateSignedBulletins,
   });
@@ -379,8 +384,8 @@ export default function AcademicResultsPage() {
       ? 'Calcul des résultats en cours, veuillez patienter…'
       : publishMutation.isPending
         ? 'Publication des résultats en cours, veuillez patienter…'
-        : signAndCachetClassBulletinsMutation.isPending
-          ? 'Signature & cachet des bulletins en cours, veuillez patienter…'
+        : signClassBulletinsMutation.isPending || cachetClassBulletinsMutation.isPending
+          ? 'Signature ou cachet des bulletins en cours, veuillez patienter…'
           : null;
 
   return (
@@ -582,22 +587,36 @@ export default function AcademicResultsPage() {
                   {allBulletins ? '✓ ' : ''}Générer tous les bulletins de la classe
                 </Button>
                 <Button
-                  variant={workflowStep === 'sign' ? 'primary' : 'secondary'}
-                  loading={signAndCachetClassBulletinsMutation.isPending}
+                  variant={workflowStep === 'sign' && !results.every((r) => signedBulletinByStudent.has(r.studentId)) ? 'primary' : 'secondary'}
+                  loading={signClassBulletinsMutation.isPending}
                   disabled={!results.some((r) => r.bulletinGenere)}
-                  style={!hasSignature || !hasStamp ? { opacity: 0.5 } : undefined}
-                  aria-disabled={!hasSignature || !hasStamp || undefined}
+                  style={!hasSignature ? { opacity: 0.5 } : undefined}
+                  aria-disabled={!hasSignature || undefined}
                   onClick={() =>
                     requireAsset('signature', hasSignature, () =>
-                      requireAsset('stamp', hasStamp, () =>
-                        runMutation(() => signAndCachetClassBulletinsMutation.mutateAsync(), () =>
-                          toast.success('Bulletins signés et cachetés.'),
-                        ),
+                      runMutation(() => signClassBulletinsMutation.mutateAsync(), () =>
+                        toast.success('Bulletins signés.'),
                       ),
                     )
                   }
                 >
-                  {allSignedCacheted ? '✓ ' : ''}Signer &amp; cacheter tous les bulletins de la classe
+                  {results.every((r) => signedBulletinByStudent.has(r.studentId)) ? '✓ ' : ''}Signer tous les bulletins
+                </Button>
+                <Button
+                  variant={workflowStep === 'sign' && results.every((r) => signedBulletinByStudent.has(r.studentId)) ? 'primary' : 'secondary'}
+                  loading={cachetClassBulletinsMutation.isPending}
+                  disabled={!results.some((r) => r.bulletinGenere)}
+                  style={!hasStamp ? { opacity: 0.5 } : undefined}
+                  aria-disabled={!hasStamp || undefined}
+                  onClick={() =>
+                    requireAsset('stamp', hasStamp, () =>
+                      runMutation(() => cachetClassBulletinsMutation.mutateAsync(), () =>
+                        toast.success('Bulletins cachetés.'),
+                      ),
+                    )
+                  }
+                >
+                  {results.every((r) => cachetedBulletinByStudent.has(r.studentId)) ? '✓ ' : ''}Cacheter tous les bulletins
                 </Button>
               </div>
             </Card>
@@ -697,29 +716,34 @@ export default function AcademicResultsPage() {
                                     );
                                   })()
                                 ) : null}
-                                {/*
-                                  CORRECTION (signalé) — « je veux avoir une rubrique
-                                  signer/cacheter qui permet à la fois de signer et
-                                  cacheter » : un seul bouton tant que l'une des deux
-                                  actions manque (il ne refait que ce qui manque,
-                                  voir signAndCachetMutation), plutôt que deux boutons
-                                  "Signer"/"Cacheter" séparés.
-                                */}
-                                {!signedBulletinByStudent.has(row.studentId) || !cachetedBulletinByStudent.has(row.studentId) ? (
+                                {!signedBulletinByStudent.has(row.studentId) ? (
                                   <Button
                                     variant="secondary"
-                                    loading={signAndCachetMutation.isPending && signAndCachetMutation.variables === row.studentId}
-                                    style={!hasSignature || !hasStamp ? { opacity: 0.5 } : undefined}
-                                    aria-disabled={!hasSignature || !hasStamp || undefined}
+                                    loading={signStudentMutation.isPending && signStudentMutation.variables === row.studentId}
+                                    style={!hasSignature ? { opacity: 0.5 } : undefined}
+                                    aria-disabled={!hasSignature || undefined}
                                     onClick={() =>
                                       requireAsset('signature', hasSignature, () =>
-                                        requireAsset('stamp', hasStamp, () =>
-                                          runMutation(() => signAndCachetMutation.mutateAsync(row.studentId)),
-                                        ),
+                                        runMutation(() => signStudentMutation.mutateAsync(row.studentId)),
                                       )
                                     }
                                   >
-                                    Signer &amp; cacheter
+                                    Signer
+                                  </Button>
+                                ) : null}
+                                {!cachetedBulletinByStudent.has(row.studentId) ? (
+                                  <Button
+                                    variant="secondary"
+                                    loading={cachetStudentMutation.isPending && cachetStudentMutation.variables === row.studentId}
+                                    style={!hasStamp ? { opacity: 0.5 } : undefined}
+                                    aria-disabled={!hasStamp || undefined}
+                                    onClick={() =>
+                                      requireAsset('stamp', hasStamp, () =>
+                                        runMutation(() => cachetStudentMutation.mutateAsync(row.studentId)),
+                                      )
+                                    }
+                                  >
+                                    Cacheter
                                   </Button>
                                 ) : null}
                               </div>

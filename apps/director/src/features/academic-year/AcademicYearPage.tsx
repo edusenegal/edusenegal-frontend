@@ -33,8 +33,19 @@ export default function AcademicYearPage() {
     <div>
       <PageHeader
         title="Année scolaire"
-        subtitle="Historique des années scolaires et ouverture d’une nouvelle année."
-        action={<Button variant="primary" onClick={() => navigate('/annee-scolaire/ouvrir')}>+ Ouvrir une nouvelle année scolaire</Button>}
+        subtitle="Historique des années scolaires, ouverture et clôture."
+        action={
+          <div className="flex gap-8">
+            <Button variant="primary" onClick={() => navigate('/annee-scolaire/ouvrir')}>
+              + Ouvrir une nouvelle année scolaire
+            </Button>
+            {years.data?.some((y) => y.statut === 'ouverte') ? (
+              <Button variant="secondary" onClick={() => navigate('/annee-scolaire/cloturer')}>
+                Clôturer l'année en cours
+              </Button>
+            ) : null}
+          </div>
+        }
       />
 
       {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, marginBottom: 12 }}>{error}</p> : null}
@@ -53,7 +64,18 @@ export default function AcademicYearPage() {
                   alignItems: 'center',
                   padding: '12px 24px',
                   borderBottom: '1px solid var(--color-border)',
+                  cursor: y.statut === 'cloturee' ? 'pointer' : undefined,
                 }}
+                onClick={y.statut === 'cloturee' ? () => navigate(`/annee-scolaire/${y.id}`) : undefined}
+                role={y.statut === 'cloturee' ? 'button' : undefined}
+                tabIndex={y.statut === 'cloturee' ? 0 : undefined}
+                onKeyDown={
+                  y.statut === 'cloturee'
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') navigate(`/annee-scolaire/${y.id}`);
+                      }
+                    : undefined
+                }
               >
                 <div>
                   <strong>{y.label}</strong>
@@ -63,6 +85,18 @@ export default function AcademicYearPage() {
                 </div>
                 <div className="flex items-center gap-10">
                   <Badge tone={STATUS_TONE[y.statut]}>{STATUS_LABEL[y.statut]}</Badge>
+                  {y.statut === 'cloturee' ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/annee-scolaire/${y.id}`);
+                      }}
+                    >
+                      Voir le détail →
+                    </Button>
+                  ) : null}
                   {y.statut === 'ouverte' ? (
                     <Button
                       variant="ghost"
@@ -71,8 +105,8 @@ export default function AcademicYearPage() {
                       onClick={async () => {
                         if (
                           await confirm({
-                            title: 'Clôturer l’année',
-                            message: `Clôturer l’année scolaire ${y.label} ? Cette action est définitive.`,
+                            title: 'Clôturer l'année',
+                            message: `Clôturer l'année scolaire ${y.label} ? Cette action est définitive.`,
                             danger: true,
                           })
                         ) {
