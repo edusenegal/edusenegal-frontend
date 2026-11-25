@@ -125,7 +125,7 @@ export function ClassFormSheet({ open, onClose }: ClassFormSheetProps) {
             ))}
           </Select>
         </Field>
-        {errors.root ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{errors.root.message}</p> : null}
+        {errors.root ? <p className="form-error">{errors.root.message}</p> : null}
       </form>
     </Sheet>
   );

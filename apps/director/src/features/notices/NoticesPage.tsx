@@ -245,15 +245,15 @@ export default function NoticesPage() {
               }}
             >
               {staffList.isLoading ? (
-                <span style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Chargement…</span>
+                <span className="text-body text-muted">Chargement…</span>
               ) : sortedStaff.length === 0 ? (
-                <span style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Aucun membre du personnel.</span>
+                <span className="text-body text-muted">Aucun membre du personnel.</span>
               ) : (
                 sortedStaff.map((s) => (
                   <label key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, cursor: 'pointer' }}>
                     <input type="checkbox" checked={selectedStaff.includes(s.id)} onChange={() => toggleStaff(s.id)} />
                     <span>
-                      {s.prenom} {s.nom} <span style={{ color: 'var(--color-text-muted)' }}>· {roleLabel(s.role)}</span>
+                      {s.prenom} {s.nom} <span className="text-muted">· {roleLabel(s.role)}</span>
                     </span>
                   </label>
                 ))
@@ -264,7 +264,7 @@ export default function NoticesPage() {
         <Field label="Date" required>
           <DateInput id="n-date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{error}</p> : null}
+        {error ? <p className="form-error">{error}</p> : null}
       </Sheet>
     </div>
   );

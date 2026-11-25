@@ -220,7 +220,7 @@ export default function AttendanceOverviewPage() {
         title="Présence & absences"
         subtitle="Taux de présence, d'absence et de retard de l'école — par classe."
         action={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-8">
             <Button variant="secondary" onClick={() => navigate('/presence/absences-du-jour')}>
               Absents du jour par classe
             </Button>
@@ -276,7 +276,7 @@ export default function AttendanceOverviewPage() {
         sur une classe ci-dessus donne la même vue restreinte à cette classe
         (`AttendanceClassPage`).
       */}
-      <Card padded style={{ marginTop: 'var(--space-lg)' }}>
+      <Card padded className="mt-lg">
         <CardHeader
           title="Par créneau — aujourd'hui"
           action={
@@ -309,7 +309,7 @@ export default function AttendanceOverviewPage() {
         </StateView>
       </Card>
 
-      <Card padded style={{ marginTop: 'var(--space-lg)' }}>
+      <Card padded className="mt-lg">
         <CardHeader
           title="Évolution du taux de présence et d'absence"
           action={<Segmented<AttendanceTrendGranularity> options={GRANULARITY_OPTIONS} value={trendGranularity} onChange={setTrendGranularity} />}

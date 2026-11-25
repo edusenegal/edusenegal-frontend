@@ -101,12 +101,12 @@ export default function SchedulePage() {
           cursor: 'pointer',
         }}
       >
-        <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+        <div className="text-sm text-muted">
           {slot.heureDebut} – {slot.heureFin}
         </div>
         <div style={{ fontWeight: 600 }}>{slot.classe}</div>
         <div style={{ fontSize: 12.5 }}>{slot.matiere ?? '—'}</div>
-        {slot.salle ? <div style={{ fontSize: 11.5, color: 'var(--color-text-faint)' }}>Salle {slot.salle}</div> : null}
+        {slot.salle ? <div className="text-xs text-faint">Salle {slot.salle}</div> : null}
         <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
           {slot.kind === 'remplacement' ? <Badge tone="warning">Remplacement</Badge> : null}
           {slot.description ? <Badge tone="info">Note</Badge> : null}
@@ -147,7 +147,7 @@ export default function SchedulePage() {
             {DAYS.map((day) => (
               <Card key={day} padded>
                 <h3 style={{ fontSize: 13.5, margin: '0 0 8px', color: 'var(--color-text-muted)' }}>{day}</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="flex-col gap-8">
                   {(byDay.get(day) ?? []).map((slot, i) => slotCard(slot, i, dateForWeekdayThisWeek(day)))}
                   {(byDay.get(day) ?? []).length === 0 ? (
                     <p style={{ fontSize: 12.5, color: 'var(--color-text-faint)' }}>Aucun cours.</p>

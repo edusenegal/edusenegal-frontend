@@ -119,7 +119,7 @@ export default function SettingsPage() {
             <div style={{ fontWeight: 600 }}>
               {teacher?.prenom} {teacher?.nom}
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+            <div className="text-sm text-muted">
               {teacher?.role === 'INSTITUTEUR' ? 'Instituteur' : 'Enseignant'} · {teacher?.email || teacher?.tel || '—'}
             </div>
           </div>
@@ -130,7 +130,7 @@ export default function SettingsPage() {
             type="file"
             accept="image/*"
             onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-            style={{ fontSize: 13 }}
+            className="text-body"
           />
           <Button variant="ghost" size="sm" onClick={() => setCameraOpen(true)} style={{ marginTop: 8 }}>
             Prendre une photo
@@ -214,7 +214,7 @@ export default function SettingsPage() {
                   background: item.id === schoolQuery.data?.id ? 'var(--color-surface-muted, #f6f6f6)' : undefined,
                 }}
               >
-                <span style={{ fontSize: 13, fontWeight: 600 }}>{item.name}</span>
+                <span className="text-body text-semi">{item.name}</span>
                 <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
                   {item.id === schoolQuery.data?.id ? 'Active' : item.region}
                 </span>
@@ -253,7 +253,7 @@ export default function SettingsPage() {
           <Field label="Confirmer le nouveau mot de passe" required>
             <Input type="password" value={confirmValue} onChange={(e) => setConfirmValue(e.target.value)} autoComplete="new-password" minLength={8} required />
           </Field>
-          {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{error}</p> : null}
+          {error ? <p className="form-error">{error}</p> : null}
           {success ? <p style={{ color: 'var(--color-success)', fontSize: 13 }}>Mot de passe mis à jour.</p> : null}
           <Button type="submit" variant="primary" loading={mutation.isPending}>
             Mettre à jour
@@ -266,7 +266,7 @@ export default function SettingsPage() {
 
 function ColorSwatch({ label, hex }: { label: string; hex: string | undefined }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div className="flex items-center gap-8">
       <span
         style={{
           width: 28,
@@ -278,8 +278,8 @@ function ColorSwatch({ label, hex }: { label: string; hex: string | undefined })
         }}
       />
       <div>
-        <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>{label}</div>
-        <div style={{ fontSize: 13, fontWeight: 600 }}>{hex ?? '—'}</div>
+        <div className="text-sm text-muted">{label}</div>
+        <div className="text-body text-semi">{hex ?? '—'}</div>
       </div>
     </div>
   );

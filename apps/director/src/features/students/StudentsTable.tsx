@@ -22,7 +22,7 @@ export function StudentsTable({ students, showClass = false, onRowClick, onToggl
       key: 'nom',
       header: 'Élève',
       render: (s) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="flex items-center gap-8">
           <Avatar name={`${s.prenom} ${s.nom}`} size="sm" photoUrl={s.photoUrl} />
           <span>{s.prenom} {s.nom}</span>
         </div>

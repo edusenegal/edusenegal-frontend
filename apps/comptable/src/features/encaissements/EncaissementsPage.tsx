@@ -154,10 +154,10 @@ export default function EncaissementsPage() {
         <StateView loading={query.isLoading} error={query.error} empty={rows.length === 0} onRetry={() => query.refetch()}>
           <Table columns={columns} rows={rows} rowKey={(t) => t.id} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, fontSize: 13 }}>
-            <span style={{ color: 'var(--color-text-muted)' }}>
+            <span className="text-muted">
               {totalElements} encaissement(s) · page {page + 1} / {Math.max(1, totalPages)}
             </span>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="flex gap-8">
               <Button variant="ghost" size="sm" disabled={page <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
                 Précédent
               </Button>

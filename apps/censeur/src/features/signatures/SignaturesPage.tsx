@@ -116,7 +116,7 @@ export default function SignaturesPage() {
             Télécharger
           </Button>
         ) : (
-          <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>—</span>
+          <span className="text-sm text-muted">—</span>
         ),
     },
   ];

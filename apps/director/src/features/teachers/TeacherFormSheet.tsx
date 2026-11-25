@@ -21,7 +21,7 @@ function SubjectCheckboxList({
   onToggle(subjectId: string): void;
 }) {
   if (subjects.length === 0) {
-    return <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Aucune matière créée pour le moment.</p>;
+    return <p className="text-sm text-muted">Aucune matière créée pour le moment.</p>;
   }
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -233,7 +233,7 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
           <Field label="Téléphone" required>
             <Input value={searchTel} onChange={(e) => setSearchTel(e.target.value)} placeholder="Ex. 77 520 00 01" />
           </Field>
-          {lookupError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{lookupError}</p> : null}
+          {lookupError ? <p className="form-error">{lookupError}</p> : null}
         </>
       ) : phase === 'trouve' && lookupResult ? (
         <>
@@ -250,7 +250,7 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
             }}
           >
             <strong>{lookupResult.nom}</strong>
-            <span style={{ color: 'var(--color-text-muted)' }}>{lookupResult.tel} · {lookupResult.email}</span>
+            <span className="text-muted">{lookupResult.tel} · {lookupResult.email}</span>
             {lookupResult.dejaDansCetEtablissement ? (
               <Badge tone="warning">Déjà enseignant(e) dans cet établissement</Badge>
             ) : (
@@ -304,7 +304,7 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
               Les classes et la rémunération se gèrent depuis la fiche de l'enseignant une fois créé.
             </p>
           ) : null}
-          {errors.root ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{errors.root.message}</p> : null}
+          {errors.root ? <p className="form-error">{errors.root.message}</p> : null}
         </form>
       )}
     </Sheet>

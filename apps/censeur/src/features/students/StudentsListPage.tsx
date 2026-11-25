@@ -150,7 +150,7 @@ export default function StudentsListPage() {
             : `${totalElements} élève${totalElements === 1 ? '' : 's'}${search.trim() ? ' correspondant à la recherche' : ' sur l’ensemble de l’établissement'}.`
         }
         action={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-8">
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}

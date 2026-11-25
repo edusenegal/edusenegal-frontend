@@ -423,7 +423,7 @@ export default function SalaryPaymentsPage() {
                       onChange={(e) => patchDraft(s.id, staff.data ?? [], { selected: e.target.checked })}
                     />
                     <strong>{s.nom}</strong>
-                    <span style={{ color: 'var(--color-text-muted)' }}>
+                    <span className="text-muted">
                       {notConfigured
                         ? '— salaire non configuré'
                         : s.salaryMode === 'fixe'
@@ -492,8 +492,8 @@ export default function SalaryPaymentsPage() {
       {/* ── Détail ───────────────────────────────────────────────────── */}
       <Sheet title="Demande de paiement de salaire" open={detail != null} onClose={() => setDetail(null)} width="lg">
         {detail ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <p style={{ fontSize: 13 }}>
+          <div className="flex-col gap-12">
+            <p className="text-body">
               <strong>{detail.periode}</strong> ({detail.dateDebut} → {detail.dateFin}) ·{' '}
               <Badge tone={STATUS_TONE[detail.statut]}>{STATUS_LABEL[detail.statut]}</Badge> · Total :{' '}
               <strong>{fmtXOF(detail.montantTotal)}</strong>
@@ -502,7 +502,7 @@ export default function SalaryPaymentsPage() {
             <Table columns={lineColumns} rows={detail.lignes} rowKey={(l) => l.teacherId} />
 
             {detail.splitIntoRequestId ? (
-              <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+              <p className="text-body text-muted">
                 Reliquat (lignes non réglées, solde insuffisant) déplacé vers la demande brouillon #
                 {detail.splitIntoRequestId.slice(-6)}.
               </p>
@@ -551,7 +551,7 @@ export default function SalaryPaymentsPage() {
                 <Field label="Commentaire (obligatoire pour un rejet)">
                   <Textarea value={decisionComment} onChange={(e) => setDecisionComment(e.target.value)} rows={2} />
                 </Field>
-                {decisionError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{decisionError}</p> : null}
+                {decisionError ? <p className="form-error">{decisionError}</p> : null}
                 <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
                   <Button
                     variant="primary"

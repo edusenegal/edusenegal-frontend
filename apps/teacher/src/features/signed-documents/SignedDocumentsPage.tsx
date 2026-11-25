@@ -39,7 +39,7 @@ export default function SignedDocumentsPage() {
     { key: 'type', header: 'Type', render: (d) => <Badge tone="info">{TYPE_LABEL[d.documentType] ?? 'Document'}</Badge> },
     { key: 'signer', header: 'Signé par', render: (d) => d.signerName ?? '—' },
     { key: 'date', header: 'Signé le', render: (d) => fmtDate(d.signedAt) },
-    { key: 'serial', header: 'N° de série', render: (d) => <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>{d.serialNumber ?? '—'}</span> },
+    { key: 'serial', header: 'N° de série', render: (d) => <span className="text-sm text-muted">{d.serialNumber ?? '—'}</span> },
     {
       key: 'action',
       header: '',

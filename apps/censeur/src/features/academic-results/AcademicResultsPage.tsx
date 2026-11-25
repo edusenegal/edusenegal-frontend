@@ -331,7 +331,7 @@ export default function AcademicResultsPage() {
       </div>
 
       <StateView loading={!classId || configQuery.isLoading} error={classesQuery.error ?? configQuery.error}>
-        <Card padded style={{ marginBottom: 20 }}>
+        <Card padded className="mb-20">
           <CardHeader
             title="Configuration académique"
             action={
@@ -372,7 +372,7 @@ export default function AcademicResultsPage() {
               <span><strong>{config.semesterCount}</strong> semestre(s)</span>
               <span>Pondération D1/D2/Composition : <strong>{config.d1Weight}/{config.d2Weight}/{config.compositionWeight}</strong></span>
               <span>Moyenne de passage : <strong>{config.minPassAverage}/20</strong></span>
-              <span style={{ color: 'var(--color-text-muted)' }}>Mise à jour le {config.updatedAt}</span>
+              <span className="text-muted">Mise à jour le {config.updatedAt}</span>
             </div>
           ) : (
             <p style={{ fontSize: 13, color: 'var(--color-text-muted)', marginTop: 8 }}>
@@ -383,7 +383,7 @@ export default function AcademicResultsPage() {
         </Card>
 
         {scope === 'semestre' ? (
-          <Card padded style={{ marginBottom: 20 }}>
+          <Card padded className="mb-20">
             <CardHeader title="Verrouillage des notes" />
             <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', margin: '4px 0 12px' }}>
               Verrouille les notes d'une matière pour ce semestre — préalable au calcul des moyennes. Une fois
@@ -418,7 +418,7 @@ export default function AcademicResultsPage() {
             </div>
             {classSubjects.some((sub) => isSubjectLocked(sub.id)) ? (
               <div style={{ marginTop: 12, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Matières verrouillées :</span>
+                <span className="text-sm text-muted">Matières verrouillées :</span>
                 {classSubjects
                   .filter((sub) => isSubjectLocked(sub.id))
                   .map((sub) => (
@@ -433,7 +433,7 @@ export default function AcademicResultsPage() {
 
         {scope === 'semestre' ? (
           <>
-            <Card padded style={{ marginBottom: 20 }}>
+            <Card padded className="mb-20">
               <CardHeader title="Calcul & publication" />
               <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
                 <Button
@@ -513,7 +513,7 @@ export default function AcademicResultsPage() {
                     </thead>
                     <tbody>
                       {results.map((row: SemesterResult) => (
-                        <tr key={row.id} style={{ borderTop: '1px solid var(--color-border)' }}>
+                        <tr key={row.id} className="border-top">
                           <td style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>{row.rangClasse}</td>
                           <td style={{ padding: 8 }}>{row.studentNom}</td>
                           <td style={{ padding: 8 }}>
@@ -560,7 +560,7 @@ export default function AcademicResultsPage() {
                                         ✅ Signé — télécharger
                                       </Button>
                                     ) : (
-                                      <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Signé — lien indisponible</span>
+                                      <span className="text-sm text-muted">Signé — lien indisponible</span>
                                     );
                                   })()
                                 ) : null}
@@ -577,7 +577,7 @@ export default function AcademicResultsPage() {
                                         ✅ Cacheté — télécharger
                                       </Button>
                                     ) : (
-                                      <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Cacheté — lien indisponible</span>
+                                      <span className="text-sm text-muted">Cacheté — lien indisponible</span>
                                     );
                                   })()
                                 ) : null}
@@ -601,9 +601,9 @@ export default function AcademicResultsPage() {
               </Button>
             </div>
             {yearResultsQuery.isLoading ? (
-              <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Chargement…</p>
+              <p className="text-body text-muted">Chargement…</p>
             ) : yearResults.length === 0 ? (
-              <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Aucun résultat annuel disponible.</p>
+              <p className="text-body text-muted">Aucun résultat annuel disponible.</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
@@ -618,7 +618,7 @@ export default function AcademicResultsPage() {
                   </thead>
                   <tbody>
                     {yearResults.map((row: YearResult) => (
-                      <tr key={row.id} style={{ borderTop: '1px solid var(--color-border)' }}>
+                      <tr key={row.id} className="border-top">
                         <td style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>{row.rangClasse}</td>
                         <td style={{ padding: 8 }}>{row.studentNom}</td>
                         <td style={{ padding: 8, fontWeight: 600 }}>{row.moyenneAnnuelle.toFixed(2)}/20</td>
@@ -660,7 +660,7 @@ export default function AcademicResultsPage() {
         }
       >
         {atRiskLoading ? (
-          <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+          <p className="text-body text-muted">
             Vérification des moyennes annuelles de toutes les classes…
           </p>
         ) : atRisk.length === 0 ? (
@@ -674,7 +674,7 @@ export default function AcademicResultsPage() {
               {atRisk.length} élève(s) ont une moyenne annuelle inférieure à 10 et redoubleront par
               défaut. Cochez pour accorder un passage exceptionnel à l'un d'entre eux.
             </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="flex-col gap-12">
               {atRisk.map((row) => {
                 const draft = exceptionalDrafts[row.studentId] ?? { checked: false, note: '' };
                 return (
@@ -694,7 +694,7 @@ export default function AcademicResultsPage() {
                         }
                       />
                       <span style={{ fontWeight: 600 }}>{row.studentNom}</span>
-                      <span style={{ color: 'var(--color-text-muted)' }}>
+                      <span className="text-muted">
                         — {row.className} — moyenne {row.moyenneAnnuelle.toFixed(2)}/20
                       </span>
                       <span>Passage exceptionnel</span>

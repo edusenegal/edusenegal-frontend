@@ -82,7 +82,7 @@ export function CourseDocumentsSection({ subjectId }: CourseDocumentsSectionProp
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="flex-col gap-12">
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end', padding: '10px 12px', border: '1px solid var(--color-border)', borderRadius: 10 }}>
         <Field label="Type">
           <Select value={type} onChange={(e) => setType(e.target.value as CourseDocumentType)} style={{ width: 170 }}>

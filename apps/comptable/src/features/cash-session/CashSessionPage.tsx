@@ -249,7 +249,7 @@ export default function CashSessionPage() {
                 </>
               }
               action={
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div className="flex gap-8">
                   <Button variant="secondary" onClick={() => setRecordOpen(true)}>
                     Nouvel encaissement
                   </Button>
@@ -334,7 +334,7 @@ export default function CashSessionPage() {
           action={
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <DateInput value={historyFrom} onChange={(e) => setHistoryFrom(e.target.value)} />
-              <span style={{ color: 'var(--color-text-muted)' }}>→</span>
+              <span className="text-muted">→</span>
               <DateInput value={historyTo} onChange={(e) => setHistoryTo(e.target.value)} />
             </div>
           }
@@ -386,7 +386,7 @@ export default function CashSessionPage() {
           >
             <Textarea value={gapJustification} onChange={(e) => setGapJustification(e.target.value)} rows={3} />
           </Field>
-          {closeError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{closeError}</p> : null}
+          {closeError ? <p className="form-error">{closeError}</p> : null}
         </div>
       </Sheet>
 
@@ -452,7 +452,7 @@ export default function CashSessionPage() {
             <Field label="Note" hint="Facultatif.">
               <Textarea value={recordNote} onChange={(e) => setRecordNote(e.target.value)} rows={2} />
             </Field>
-            {recordError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{recordError}</p> : null}
+            {recordError ? <p className="form-error">{recordError}</p> : null}
           </div>
         ) : (
           <div>
@@ -490,7 +490,7 @@ export default function CashSessionPage() {
                       }}
                     >
                       <span>{s.nom}</span>
-                      <span style={{ color: 'var(--color-text-muted)' }}>{s.classe}</span>
+                      <span className="text-muted">{s.classe}</span>
                     </button>
                   ))}
                 </div>

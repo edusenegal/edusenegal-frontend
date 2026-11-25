@@ -28,7 +28,7 @@ export function AlertDialog({ message, onClose, title = 'Oups' }: AlertDialogPro
         <div className={styles.badge} aria-hidden="true">!</div>
         <h3 className={styles.title}>{title}</h3>
         <p className={styles.message}>{message}</p>
-        <Button variant="primary" onClick={onClose} style={{ width: '100%' }}>
+        <Button variant="primary" onClick={onClose} className="w-full">
           J'ai compris
         </Button>
       </div>

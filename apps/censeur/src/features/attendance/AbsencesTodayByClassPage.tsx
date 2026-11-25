@@ -121,7 +121,7 @@ export default function AbsencesTodayByClassPage() {
             {r.absence.hasJustification ? ' 📎' : null}
           </span>
         ) : (
-          <span style={{ color: 'var(--color-text-faint)' }}>—</span>
+          <span className="text-faint">—</span>
         ),
     },
     {
@@ -158,7 +158,7 @@ export default function AbsencesTodayByClassPage() {
             </Button>
           </div>
         ) : (
-          <span style={{ color: 'var(--color-text-faint)' }}>—</span>
+          <span className="text-faint">—</span>
         ),
     },
   ];
@@ -207,10 +207,10 @@ export default function AbsencesTodayByClassPage() {
       </Card>
 
       {selectedClass ? (
-        <Card style={{ marginTop: 'var(--space-lg)' }}>
+        <Card className="mt-lg">
           <div className={styles.toolbar}>
             <CardHeader title={`Absents aujourd'hui — ${selectedClass.name}`} />
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="flex gap-8">
               <Button variant="secondary" size="sm" disabled={rows.length === 0} onClick={exportAbsents}>
                 Exporter (CSV)
               </Button>

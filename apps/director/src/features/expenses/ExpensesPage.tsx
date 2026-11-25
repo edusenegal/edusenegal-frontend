@@ -236,7 +236,7 @@ export default function ExpensesPage() {
           <Field label="Fournisseur">
             <Input value={form.fournisseur} onChange={(e) => setForm((f) => ({ ...f, fournisseur: e.target.value }))} />
           </Field>
-          {formError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{formError}</p> : null}
+          {formError ? <p className="form-error">{formError}</p> : null}
         </form>
       </Sheet>
 
@@ -251,14 +251,14 @@ export default function ExpensesPage() {
       >
         {detail ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={{ fontSize: 13 }}>
+            <p className="text-body">
               <strong>{detail.libelle}</strong> · {CATEGORY_LABEL[detail.categorie]}
             </p>
-            <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+            <p className="text-body text-muted">
               Montant : <strong>{fmtXOF(detail.montantFcfa)}</strong> · Date : {detail.dateDepense}
               {detail.fournisseur ? <> · Fournisseur : {detail.fournisseur}</> : null}
             </p>
-            <p style={{ fontSize: 13 }}>
+            <p className="text-body">
               <Badge tone={STATUS_TONE[detail.statut]}>{STATUS_LABEL[detail.statut]}</Badge>
             </p>
             {detail.statut === 'rejetee' && detail.motifRejet ? (
@@ -268,12 +268,12 @@ export default function ExpensesPage() {
             <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 10 }}>
               <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Pièces jointes</p>
               {detail.piecesJointes.length === 0 ? (
-                <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Aucun justificatif joint.</p>
+                <p className="text-sm text-muted">Aucun justificatif joint.</p>
               ) : (
                 <ul style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingLeft: 0, margin: 0, listStyle: 'none' }}>
                   {detail.piecesJointes.map((url) => (
                     <li key={url}>
-                      <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: 13 }}>
+                      <a href={url} target="_blank" rel="noreferrer" className="text-body">
                         📎 {attachmentName(url)}
                       </a>
                     </li>
@@ -286,10 +286,10 @@ export default function ExpensesPage() {
                     type="file"
                     disabled={attachMutation.isPending}
                     onChange={(e) => onSelectFile(e.target.files?.[0] ?? null)}
-                    style={{ fontSize: 13 }}
+                    className="text-body"
                   />
                   {pendingFile ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div className="flex items-center gap-10">
                       {pendingPreviewUrl ? (
                         <img
                           src={pendingPreviewUrl}
@@ -297,7 +297,7 @@ export default function ExpensesPage() {
                           style={{ width: 48, height: 48, objectFit: 'contain', border: '1px solid var(--color-border)', borderRadius: 6 }}
                         />
                       ) : null}
-                      <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                      <span className="text-sm text-muted">
                         {pendingFile.name} — pas encore joint.
                       </span>
                       <Button

@@ -111,7 +111,7 @@ export default function PayslipsPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{n.periode}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                    <div className="text-sm text-muted">
                       {fmtXOF(n.montantFcfa)} en espèces{n.valideLe ? ` · validé le ${n.valideLe}` : ''}
                     </div>
                   </div>
@@ -149,7 +149,7 @@ export default function PayslipsPage() {
                         Échec de l'envoi de la contestation.
                       </p>
                     ) : null}
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div className="flex gap-8">
                       <Button
                         variant="danger"
                         size="sm"
@@ -233,7 +233,7 @@ export default function PayslipsPage() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, borderTop: '1px solid var(--color-border)', paddingTop: 6 }}>
-      <span style={{ color: 'var(--color-text-muted)' }}>{label}</span>
+      <span className="text-muted">{label}</span>
       <span style={{ fontWeight: 600 }}>{value}</span>
     </div>
   );

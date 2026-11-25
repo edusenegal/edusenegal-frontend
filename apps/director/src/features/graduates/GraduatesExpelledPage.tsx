@@ -168,7 +168,7 @@ export default function GraduatesExpelledPage() {
           </>
         }
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="flex-col gap-12">
           <Field label="Destination">
             <Select value={mode} onChange={(e) => { setMode(e.target.value as 'platform' | 'offplatform'); setErr(null); }}>
               <option value="platform">École sur SenÉtude (plateforme)</option>
@@ -179,7 +179,7 @@ export default function GraduatesExpelledPage() {
           {mode === 'platform' ? (
             <>
               <Field label="Indicatif de l'école de destination">
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div className="flex gap-8">
                   <Input value={indicatif} onChange={(e) => { setIndicatif(e.target.value); setDestSchool(null); }} placeholder="Ex. CEMT-LG" />
                   <Button variant="secondary" loading={resolveMutation.isPending} disabled={!indicatif.trim()} onClick={() => resolveMutation.mutate()}>
                     Rechercher
@@ -210,7 +210,7 @@ export default function GraduatesExpelledPage() {
             <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex. Passage au lycée" />
           </Field>
 
-          {err ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{err}</p> : null}
+          {err ? <p className="form-error">{err}</p> : null}
         </div>
       </Sheet>
     </div>

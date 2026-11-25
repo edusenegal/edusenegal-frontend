@@ -179,7 +179,7 @@ export function PlanEventSheet({ classId, open, onClose }: PlanEventSheetProps) 
         <Field label="Date" required error={errors.date?.message}>
           <DateInput id="ce-date" {...register('date')} aria-invalid={!!errors.date} />
         </Field>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="flex gap-10">
           <Field label="Heure de début" required>
             <Input type="time" {...register('heureDebut')} />
           </Field>
@@ -207,7 +207,7 @@ export function PlanEventSheet({ classId, open, onClose }: PlanEventSheetProps) 
         <Field label="Notes">
           <Textarea {...register('notes')} rows={2} />
         </Field>
-        {errors.root ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{errors.root.message}</p> : null}
+        {errors.root ? <p className="form-error">{errors.root.message}</p> : null}
       </form>
     </Sheet>
   );

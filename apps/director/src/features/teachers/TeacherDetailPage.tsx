@@ -200,7 +200,7 @@ export default function TeacherDetailPage() {
                   </table>
                 </StateView>
 
-                <h3 className={styles.sectionTitle} style={{ marginTop: 'var(--space-lg)' }}>
+                <h3 className={styles.sectionTitle} className="mt-lg">
                   Pièces personnelles
                 </h3>
                 <p className={styles.hint}>
@@ -440,7 +440,7 @@ function RemunerationTab({ teacherId, teacher }: { teacherId: string; teacher: T
       ) : null}
       {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, marginTop: -4 }}>{error}</p> : null}
 
-      <h3 className={styles.sectionTitle} style={{ marginTop: 'var(--space-lg)' }}>
+      <h3 className={styles.sectionTitle} className="mt-lg">
         Historique des bulletins de paie
       </h3>
       <StateView
@@ -554,7 +554,7 @@ function RemunerationTab({ teacherId, teacher }: { teacherId: string; teacher: T
                       ✅ Télécharger la version signée
                     </Button>
                   ) : (
-                    <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Signé — lien indisponible</span>
+                    <span className="text-sm text-muted">Signé — lien indisponible</span>
                   );
                 })()
               ) : (
@@ -580,7 +580,7 @@ function RemunerationTab({ teacherId, teacher }: { teacherId: string; teacher: T
                       ✅ Télécharger la version cachetée
                     </Button>
                   ) : (
-                    <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Cacheté — lien indisponible</span>
+                    <span className="text-sm text-muted">Cacheté — lien indisponible</span>
                   );
                 })()
               ) : (
@@ -698,7 +698,7 @@ function AbsencesTab({ teacherId }: { teacherId: string }) {
                   <Badge tone={a.justifiee ? 'success' : 'warning'}>{a.justifiee ? 'Justifiée' : 'Non justifiée'}</Badge>
                 </td>
                 <td>{a.motif ?? '—'}</td>
-                <td style={{ textAlign: 'right' }}>
+                <td className="text-right">
                   <Button variant="ghost" size="sm" onClick={() => { void confirm({ title: 'Supprimer l’absence', message: 'Supprimer cette absence enregistrée ?', danger: true }).then((ok) => { if (ok) removeMutation.mutate(a.id); }); }}>
                     ✕
                   </Button>
@@ -785,7 +785,7 @@ function ScheduleTab({ teacherId }: { teacherId: string }) {
               return (
                 <Card key={day} padded>
                   <h4 style={{ fontSize: 13.5, margin: '0 0 8px', color: 'var(--color-text-muted)' }}>{day}</h4>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div className="flex-col gap-8">
                     {slots.length === 0 ? (
                       <p style={{ fontSize: 12.5, color: 'var(--color-text-faint)' }}>Aucun cours.</p>
                     ) : (
@@ -799,13 +799,13 @@ function ScheduleTab({ teacherId }: { teacherId: string }) {
                             background: 'var(--color-surface)',
                           }}
                         >
-                          <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                          <div className="text-sm text-muted">
                             {slot.heureDebut} – {slot.heureFin}
                           </div>
                           <div style={{ fontWeight: 600 }}>{slot.matiere ?? 'Permanence'}</div>
                           <div style={{ fontSize: 12.5 }}>{slot.classe}</div>
                           {slot.salle ? (
-                            <div style={{ fontSize: 11.5, color: 'var(--color-text-faint)' }}>Salle {slot.salle}</div>
+                            <div className="text-xs text-faint">Salle {slot.salle}</div>
                           ) : null}
                           {slot.remplacant ? (
                             <div style={{ marginTop: 4 }}>
@@ -831,7 +831,7 @@ function ScheduleTab({ teacherId }: { teacherId: string }) {
           empty={(evalQuery.data?.length ?? 0) === 0}
           emptyLabel="Aucune évaluation (devoir, examen, composition) planifiée par cet enseignant."
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="flex-col gap-8">
             {(evalQuery.data ?? []).map((ev: ClassEvent) => (
               <Card key={ev.id} padded>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>

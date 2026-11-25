@@ -194,7 +194,7 @@ export default function BasculePage() {
         />
         <div style={{ padding: '4px 24px 16px' }}>
           {template === null ? (
-            <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+            <p className="text-body text-muted">
               Chargez les classes de l’année source : elles serviront de modèle pour créer les classes de l’année cible.
             </p>
           ) : (
@@ -214,7 +214,7 @@ export default function BasculePage() {
                         })
                       }
                     />
-                    {c.name} <span style={{ color: 'var(--color-text-muted)' }}>· capacité {c.capacite}</span>
+                    {c.name} <span className="text-muted">· capacité {c.capacite}</span>
                   </label>
                 ))}
               </div>

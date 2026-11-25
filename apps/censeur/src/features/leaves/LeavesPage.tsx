@@ -56,7 +56,7 @@ export default function LeavesPage() {
             📎 {l.pieceJointe.nom}
           </span>
         ) : (
-          <span style={{ color: 'var(--color-text-faint)' }}>Aucune</span>
+          <span className="text-faint">Aucune</span>
         ),
     },
     { key: 'statut', header: 'Statut', render: (l) => <Badge tone={STATUS_TONE[l.statut]}>{STATUS_LABEL[l.statut]}</Badge> },
@@ -175,7 +175,7 @@ export default function LeavesPage() {
 function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, borderTop: '1px solid var(--color-border)', paddingTop: 6 }}>
-      <span style={{ color: 'var(--color-text-muted)' }}>{label}</span>
+      <span className="text-muted">{label}</span>
       <span style={{ fontWeight: 600, textAlign: 'right' }}>{value}</span>
     </div>
   );

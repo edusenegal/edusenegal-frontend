@@ -384,10 +384,10 @@ export default function TransfersPage() {
         footer={<Button variant="secondary" onClick={() => setDetail(null)}>Fermer</Button>}
       >
         {detail ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="flex-col gap-16">
             <div>
               <div style={{ fontWeight: 600, fontSize: 16 }}>{detail.studentName ?? detail.studentMatricule ?? 'Élève'}</div>
-              <div style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+              <div className="text-body text-muted">
                 {detailSide === 'sortant'
                   ? `Vers ${detail.offPlatform ? `${detail.offPlatformSchoolName ?? '—'} (hors plateforme)` : detail.toSchoolName ?? '—'}`
                   : `Depuis ${detail.fromSchoolName ?? '—'}`}
@@ -417,13 +417,13 @@ export default function TransfersPage() {
                   Générer / télécharger le dossier (ZIP)
                 </Button>
                 {dossierUrl && dossierUrl !== '#' ? (
-                  <a href={dossierUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13 }}>Ouvrir le dossier</a>
+                  <a href={dossierUrl} target="_blank" rel="noopener noreferrer" className="text-body">Ouvrir le dossier</a>
                 ) : null}
               </div>
             </Card>
 
             {/* Actions contextuelles */}
-            {detailError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{detailError}</p> : null}
+            {detailError ? <p className="form-error">{detailError}</p> : null}
             {detailSide === 'sortant' ? (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {detail.status === 'DEMANDE' ? (
@@ -501,7 +501,7 @@ export default function TransfersPage() {
             </div>
 
             {interSub === 'vers-plateforme' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="flex-col gap-12">
                 <p style={{ fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>
                   Transférez un de vos élèves vers une autre école de la plateforme. L’école d’arrivée devra accepter.
                 </p>
@@ -535,13 +535,13 @@ export default function TransfersPage() {
                     <span style={{ color: 'var(--color-success)', fontWeight: 700 }}>✓</span>
                     <div>
                       <div style={{ fontWeight: 600 }}>{destSchool.name ?? destSchool.indicatif ?? '—'}</div>
-                      <div style={{ color: 'var(--color-text-muted)' }}>École trouvée · indicatif {destSchool.indicatif ?? '—'}</div>
+                      <div className="text-muted">École trouvée · indicatif {destSchool.indicatif ?? '—'}</div>
                     </div>
                   </div>
                 ) : null}
               </div>
             ) : interSub === 'demander' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="flex-col gap-12">
                 <p style={{ fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>
                   Saisissez le matricule (numéro de carte étudiant) de l’élève. Son école actuelle devra autoriser la libération du dossier.
                 </p>
@@ -561,13 +561,13 @@ export default function TransfersPage() {
                     <span style={{ color: 'var(--color-success)', fontWeight: 700 }}>✓</span>
                     <div>
                       <div style={{ fontWeight: 600 }}>{lookup.name ?? '—'}</div>
-                      <div style={{ color: 'var(--color-text-muted)' }}>École actuelle : {lookup.currentSchoolName ?? lookup.currentSchoolId ?? '—'}</div>
+                      <div className="text-muted">École actuelle : {lookup.currentSchoolName ?? lookup.currentSchoolId ?? '—'}</div>
                     </div>
                   </div>
                 ) : null}
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="flex-col gap-12">
                 <p style={{ fontSize: 13, color: 'var(--color-text-muted)', margin: 0 }}>
                   Transfert vers une école non gérée par la plateforme : un dossier (ZIP) et un certificat de sortie sont produits, l’inscription est clôturée.
                 </p>
@@ -594,15 +594,15 @@ export default function TransfersPage() {
               {preview.matieresCommunes.length} matière(s) commune(s) reportée(s) automatiquement avec le coefficient de la classe d’arrivée.
             </p>
             {preview.matieresOrphelines.length === 0 ? (
-              <p style={{ fontSize: 13 }}>Aucune matière orpheline — le transfert peut être confirmé directement.</p>
+              <p className="text-body">Aucune matière orpheline — le transfert peut être confirmé directement.</p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="flex-col gap-12">
                 {preview.matieresOrphelines.map((orphan) => {
                   const draft = mappingDrafts[orphan.subjectId] ?? { remplacementId: '', note: '', semestre: '1' };
                   return (
                     <div key={orphan.subjectId} style={{ padding: 12, border: '1px solid var(--color-border)', borderRadius: 10 }}>
                       <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                        {orphan.subjectNom} <span style={{ color: 'var(--color-text-muted)' }}>(coef. {orphan.coefficientDepart})</span>
+                        {orphan.subjectNom} <span className="text-muted">(coef. {orphan.coefficientDepart})</span>
                       </div>
                       {orphan.aDesNotes ? (
                         <p style={{ fontSize: 12, color: 'var(--color-warning)', marginBottom: 8 }}>Notes existantes — conservées en historique sur l’ancienne classe.</p>
@@ -633,7 +633,7 @@ export default function TransfersPage() {
         ) : interneStep === 'fait' ? (
           <p style={{ fontSize: 14, color: 'var(--color-success)' }}>{doneSummary}</p>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="flex-col gap-12">
             <Field label="Classe de l’élève" required>
               <Select value={sourceClassId} onChange={(e) => { setSourceClassId(e.target.value); setStudentId(''); }}>
                 <option value="">— Choisir une classe —</option>

@@ -42,7 +42,7 @@ export default function TeachersListPage() {
       key: 'nom',
       header: 'Enseignant',
       render: (t) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="flex items-center gap-8">
           <Avatar name={t.nom} size="sm" photoUrl={t.photoUrl} />
           <strong>{t.nom}</strong>
         </div>

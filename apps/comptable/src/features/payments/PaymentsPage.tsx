@@ -523,28 +523,28 @@ export default function PaymentsPage() {
           <Field label="Note" hint="Facultatif.">
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
           </Field>
-          {recordError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{recordError}</p> : null}
+          {recordError ? <p className="form-error">{recordError}</p> : null}
         </div>
       </Sheet>
 
       <Sheet title="Détails du paiement" open={detail != null} onClose={() => setDetail(null)} width="sm">
         {detail ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={{ fontSize: 13 }}>
+            <p className="text-body">
               <strong>{TYPE_LABEL[detail.type]}</strong> ·{' '}
               <Badge tone={STATUS_TONE[detail.statut]}>{STATUS_LABEL[detail.statut]}</Badge>
             </p>
-            <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+            <p className="text-body text-muted">
               Montant net : <strong>{fmtXOF(detail.montantNetFcfa)}</strong>
               {detail.remiseFcfa > 0 ? <> (dont {fmtXOF(detail.remiseFcfa)} de remise bourse)</> : null} · Canal :{' '}
               {CHANNEL_LABEL[detail.canal]}
             </p>
-            <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+            <p className="text-body text-muted">
               Date de paiement : {detail.datePaiement ?? detail.dateCreation}
               {detail.period ? <> · Période : {detail.period}</> : null}
             </p>
             {detail.statut === 'complete' && detail.soldeApresFcfa != null ? (
-              <p style={{ fontSize: 13 }}>
+              <p className="text-body">
                 Solde avant : <strong>{fmtXOF(detail.soldeAvantFcfa ?? 0)}</strong> · Solde maintenant :{' '}
                 <strong>{fmtXOF(detail.soldeApresFcfa)}</strong>
               </p>

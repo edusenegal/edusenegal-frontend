@@ -112,7 +112,7 @@ export function PaymentsStep({ classRows, draft, onDraft }: PaymentsStepProps) {
   const isBourse = draft.type === 'bourse';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className="flex-col gap-24">
       <Card padded>
         <CardHeader title="Mode de facturation" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
@@ -190,7 +190,7 @@ export function PaymentsStep({ classRows, draft, onDraft }: PaymentsStepProps) {
                   const inscriptionFcfa = row?.inscriptionFcfa ?? 0;
                   const periodFcfa = row?.periodFcfa ?? 0;
                   return (
-                    <tr key={level} style={{ borderTop: '1px solid var(--color-border)' }}>
+                    <tr key={level} className="border-top">
                       <td style={{ padding: '8px 8px 8px 0', fontWeight: 600 }}>{level}</td>
                       {showInscription ? (
                         <td style={{ padding: 8 }}>
@@ -231,7 +231,7 @@ export function PaymentsStep({ classRows, draft, onDraft }: PaymentsStepProps) {
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 0', borderBottom: '1px solid var(--color-border-strong)' }}>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>Autoriser l'échelonnement</div>
+              <div className="text-body text-semi">Autoriser l'échelonnement</div>
               <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Max {draft.maxInstallments} versements</div>
             </div>
             <ToggleSwitch checked={draft.installmentAllowed} onChange={(v) => patch({ installmentAllowed: v })} />
@@ -251,7 +251,7 @@ export function PaymentsStep({ classRows, draft, onDraft }: PaymentsStepProps) {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 0', borderBottom: '1px solid var(--color-border-strong)' }}>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>Paiement différé</div>
+              <div className="text-body text-semi">Paiement différé</div>
               <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Jusqu'à {draft.maxDeferDays} jours</div>
             </div>
             <ToggleSwitch checked={draft.deferredAllowed} onChange={(v) => patch({ deferredAllowed: v })} />
@@ -273,13 +273,13 @@ export function PaymentsStep({ classRows, draft, onDraft }: PaymentsStepProps) {
               key={channel}
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 0', borderBottom: '1px solid var(--color-border-strong)' }}
             >
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{CHANNEL_LABELS[channel]}</div>
+              <div className="text-body text-semi">{CHANNEL_LABELS[channel]}</div>
               <ToggleSwitch checked={draft.enabledChannels.includes(channel)} onChange={() => toggleChannel(channel)} />
             </div>
           ))}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
-            <span style={{ fontSize: 13, fontWeight: 600 }}>Alerte avant échéance</span>
+            <span className="text-body text-semi">Alerte avant échéance</span>
             <Input
               type="number"
               min={1}

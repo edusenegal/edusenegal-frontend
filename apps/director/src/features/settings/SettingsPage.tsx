@@ -154,7 +154,7 @@ export default function SettingsPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-                  style={{ fontSize: 13 }}
+                  className="text-body"
                 />
                 <Button variant="ghost" size="sm" onClick={() => setCameraOpen(true)}>
                   Prendre une photo
@@ -209,7 +209,7 @@ export default function SettingsPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
-                  style={{ fontSize: 13 }}
+                  className="text-body"
                 />
               </div>
               {logoPreviewUrl ? (
@@ -266,7 +266,7 @@ export default function SettingsPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setStampFile(e.target.files?.[0] ?? null)}
-                  style={{ fontSize: 13 }}
+                  className="text-body"
                 />
               </div>
               {stampNewPreviewUrl ? (
@@ -288,7 +288,7 @@ export default function SettingsPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setSignatureFile(e.target.files?.[0] ?? null)}
-                  style={{ fontSize: 13 }}
+                  className="text-body"
                 />
               </div>
               {signatureNewPreviewUrl ? (
@@ -316,7 +316,7 @@ export default function SettingsPage() {
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: 8 }}>
-      <span style={{ color: 'var(--color-text-muted)' }}>{k}</span>
+      <span className="text-muted">{k}</span>
       <span>{v}</span>
     </div>
   );

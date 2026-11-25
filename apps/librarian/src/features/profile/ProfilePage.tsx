@@ -56,7 +56,7 @@ export default function ProfilePage() {
                 type="file"
                 accept="image/*"
                 onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-                style={{ fontSize: 13 }}
+                className="text-body"
               />
               <Button variant="ghost" size="sm" onClick={() => setCameraOpen(true)}>
                 Prendre une photo

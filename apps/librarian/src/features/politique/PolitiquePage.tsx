@@ -49,7 +49,7 @@ export default function PolitiquePage() {
         {form ? (
           <Card padded style={{ maxWidth: 520 }}>
             <CardHeader title="Paramètres" />
-            <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <form onSubmit={onSubmit} className="flex-col gap-12">
               <Field label="Durée d'emprunt (jours)">
                 <Input type="number" min={1} value={String(form.dureeEmpruntJours)} onChange={(e) => set('dureeEmpruntJours', Number(e.target.value))} />
               </Field>
@@ -65,7 +65,7 @@ export default function PolitiquePage() {
               <Field label="Pénalité de retard (FCFA / jour)">
                 <Input type="number" min={0} value={String(form.penaliteRetardParJour)} onChange={(e) => set('penaliteRetardParJour', Number(e.target.value))} />
               </Field>
-              {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{error}</p> : null}
+              {error ? <p className="form-error">{error}</p> : null}
               {saved ? <p style={{ color: 'var(--color-success)', fontSize: 13 }}>Politique enregistrée.</p> : null}
               <div>
                 <Button type="submit" variant="primary" loading={saveMutation.isPending}>

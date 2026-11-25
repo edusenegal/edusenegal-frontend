@@ -286,7 +286,7 @@ export default function TransfersPage() {
             </p>
 
             {preview.matieresOrphelines.length === 0 ? (
-              <p style={{ fontSize: 13 }}>Aucune matière orpheline — le transfert peut être confirmé directement.</p>
+              <p className="text-body">Aucune matière orpheline — le transfert peut être confirmé directement.</p>
             ) : (
               <>
                 <p style={{ fontSize: 13, marginBottom: 8 }}>
@@ -294,7 +294,7 @@ export default function TransfersPage() {
                   d’arrivée. Pour chacune, vous pouvez choisir une matière de remplacement (avec une note), ou la laisser en
                   historique sur l’ancienne classe.
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div className="flex-col gap-12">
                   {preview.matieresOrphelines.map((orphan) => {
                     const draft = mappingDrafts[orphan.subjectId] ?? { remplacementId: '', note: '', semestre: '1' };
                     return (
@@ -303,7 +303,7 @@ export default function TransfersPage() {
                         style={{ padding: 12, border: '1px solid var(--color-border)', borderRadius: 10 }}
                       >
                         <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                          {orphan.subjectNom} <span style={{ color: 'var(--color-text-muted)' }}>(coef. {orphan.coefficientDepart})</span>
+                          {orphan.subjectNom} <span className="text-muted">(coef. {orphan.coefficientDepart})</span>
                         </div>
                         {orphan.aDesNotes ? (
                           <p style={{ fontSize: 12, color: 'var(--color-warning)', marginBottom: 8 }}>

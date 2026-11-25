@@ -71,7 +71,7 @@ export function SubjectsStep({ classRows, rows, onRows }: SubjectsStepProps) {
               {rows.map((row) => {
                 const activeCount = activeColumns.filter((ls) => (row.coefs[levelSeriesKey(ls.level, ls.series)]?.valeur ?? 0) > 0).length;
                 return (
-                  <tr key={row.key} style={{ borderTop: '1px solid var(--color-border)' }}>
+                  <tr key={row.key} className="border-top">
                     <td style={{ padding: '8px 10px 8px 0', position: 'sticky', left: 0, background: 'var(--color-surface)' }}>
                       {row.existing ? (
                         <div>

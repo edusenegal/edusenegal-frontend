@@ -239,7 +239,7 @@ export default function OpenYearWizard() {
         subtitle="Classes → Matières & coefficients → Paiements, préremplis avec les données actuelles de l'établissement."
       />
       <StateView loading={!initialized} error={classesQuery.error ?? subjectsQuery.error ?? paymentQuery.error ?? yearsQuery.error}>
-        <div style={{ marginBottom: 20 }}>
+        <div className="mb-20">
           <Segmented options={STEPS} value={step} onChange={goTo} />
         </div>
 

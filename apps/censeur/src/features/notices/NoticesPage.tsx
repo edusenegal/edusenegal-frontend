@@ -178,7 +178,7 @@ export default function NoticesPage() {
         <Field label="Date" required>
           <DateInput id="n-date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{error}</p> : null}
+        {error ? <p className="form-error">{error}</p> : null}
       </Sheet>
     </div>
   );

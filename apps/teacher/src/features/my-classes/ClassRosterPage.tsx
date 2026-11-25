@@ -24,7 +24,7 @@ export default function ClassRosterPage() {
         title={classe ? `Classe — ${classe.nom}` : 'Classe'}
         subtitle="Liste des élèves inscrits. Accès rapide aux notes, à l’appel et aux examens de cette classe."
         action={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-8">
             <Link to="/notes/classe">Notes</Link>
             <Link to="/appel">Appel</Link>
             <Link to="/examens">Examens</Link>

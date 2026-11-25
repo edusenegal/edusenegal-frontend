@@ -148,7 +148,7 @@ export function NotificationsBell() {
                       cursor: clickable ? 'pointer' : 'default',
                     }}
                   >
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>{n.title}</div>
+                    <div className="text-body text-semi">{n.title}</div>
                     <div
                       style={{
                         fontSize: 12.5, color: 'var(--color-text-muted, #555)', marginTop: 2,

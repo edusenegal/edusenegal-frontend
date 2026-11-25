@@ -234,7 +234,7 @@ export default function GradeEntryPage() {
             </p>
           ) : null}
           <StateView loading={rosterQuery.isLoading} error={rosterQuery.error} empty={rosterQuery.data?.length === 0}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div className="flex-col gap-6">
               {(rosterQuery.data ?? []).map((s) => (
                 <div
                   key={s.id}

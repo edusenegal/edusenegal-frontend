@@ -162,7 +162,7 @@ export default function ClassGradesPage() {
       header: TYPE_LABEL[type] ?? type,
       render: (s: StudentRosterEntry) => {
         const g = gradeByStudentAndType.get(s.id)?.get(type);
-        if (!g) return <span style={{ color: 'var(--color-text-faint)' }}>—</span>;
+        if (!g) return <span className="text-faint">—</span>;
         const key = cellKey(s.id, type);
         if (editingCellKey === key) {
           return (
@@ -296,14 +296,14 @@ export default function ClassGradesPage() {
           error={historyQuery.error}
           empty={historyQuery.data?.length === 0}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="flex-col gap-8">
             {(historyQuery.data ?? []).map((h) => (
               <div key={h.id} style={{ borderTop: '1px solid var(--color-border)', paddingTop: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <Badge tone={h.action === 'entree' ? 'info' : 'warning'}>
                     {h.action === 'entree' ? 'Saisie' : 'Modification'}
                   </Badge>
-                  <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                  <span className="text-sm text-muted">
                     {new Date(h.le).toLocaleString('fr-FR')}
                   </span>
                 </div>

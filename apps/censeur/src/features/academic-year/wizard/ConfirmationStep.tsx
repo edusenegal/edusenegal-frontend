@@ -18,7 +18,7 @@ interface ConfirmationStepProps {
 /** Récapitulatif avant envoi — dernière étape de l'assistant. */
 export function ConfirmationStep({ label, dateDebut, dateFin, classRows, subjectRows, payment }: ConfirmationStepProps) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className="flex-col gap-24">
       <Card padded>
         <CardHeader title={`${label || 'Nouvelle année'} — ${dateDebut} → ${dateFin}`} />
         <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: 4 }}>
@@ -52,7 +52,7 @@ export function ConfirmationStep({ label, dateDebut, dateFin, classRows, subject
         <div style={{ fontSize: 13, marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div>Mode : <strong>{TYPE_LABELS[payment.type]}</strong></div>
           {payment.type === 'bourse' ? (
-            <p style={{ color: 'var(--color-text-muted)' }}>Scolarité prise en charge par une bourse — aucun tarif.</p>
+            <p className="text-muted">Scolarité prise en charge par une bourse — aucun tarif.</p>
           ) : (
             payment.levelPricings.map((row, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-muted)' }}>

@@ -51,7 +51,7 @@ export default function GradeDisputesPage() {
         <span>
           {d.disputedValue}/20
           {d.currentValue != null && d.currentValue !== d.disputedValue ? (
-            <span style={{ color: 'var(--color-text-faint)' }}> → {d.currentValue}/20</span>
+            <span className="text-faint"> → {d.currentValue}/20</span>
           ) : null}
         </span>
       ),

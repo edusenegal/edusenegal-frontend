@@ -214,7 +214,7 @@ export default function SalaryRequestsPage() {
                 }}
               >
                 <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="flex items-center gap-8">
                     <input
                       type="checkbox"
                       disabled={unconfigured}
@@ -225,9 +225,9 @@ export default function SalaryRequestsPage() {
                     <Badge tone="info">{unconfigured ? 'Non configuré' : SALARY_MODE_LABEL[t.salaryMode!]}</Badge>
                   </span>
                   {unconfigured ? (
-                    <span style={{ color: 'var(--color-text-muted)' }}>Configurer depuis la fiche du membre</span>
+                    <span className="text-muted">Configurer depuis la fiche du membre</span>
                   ) : t.salaryMode === 'fixe' ? (
-                    <span style={{ color: 'var(--color-text-muted)' }}>{fmtXOF(t.salaireFixe ?? 0)}</span>
+                    <span className="text-muted">{fmtXOF(t.salaireFixe ?? 0)}</span>
                   ) : (
                     <Input
                       type="number"
@@ -257,7 +257,7 @@ export default function SalaryRequestsPage() {
                     {needsDestination ? (
                       <Input
                         placeholder="Numéro (par défaut : celui du personnel)"
-                        style={{ flex: 1 }}
+                        className="flex-1"
                         value={destinations[t.id] ?? ''}
                         onChange={(e) => setDestinations((prev) => ({ ...prev, [t.id]: e.target.value }))}
                       />
@@ -273,7 +273,7 @@ export default function SalaryRequestsPage() {
       <Sheet title="Détails de la demande" open={detail != null} onClose={() => setDetail(null)} width="lg">
         {detail ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={{ fontSize: 13 }}>
+            <p className="text-body">
               <strong>{detail.periode}</strong> · {detail.dateDebut} → {detail.dateFin} ·{' '}
               <Badge tone={STATUS_TONE[detail.statut]}>{STATUS_LABEL[detail.statut]}</Badge>
             </p>
@@ -322,7 +322,7 @@ export default function SalaryRequestsPage() {
                           ) : null}
                         </>
                       ) : (
-                        <span style={{ color: 'var(--color-text-muted)' }}>—</span>
+                        <span className="text-muted">—</span>
                       )}
                     </td>
                   </tr>

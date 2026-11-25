@@ -131,7 +131,7 @@ export default function PaymentConfigPage() {
           </Card>
         ) : null}
         <fieldset disabled={locked} style={{ border: 'none', padding: 0, margin: 0 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div className="flex-col gap-24">
           <Card padded>
             <CardHeader title="Mode de facturation" />
             <div style={{ maxWidth: 360, marginTop: 12 }}>
@@ -167,7 +167,7 @@ export default function PaymentConfigPage() {
               </thead>
               <tbody>
                 {levelPricings.map((row, i) => (
-                  <tr key={i} style={{ borderTop: '1px solid var(--color-border)' }}>
+                  <tr key={i} className="border-top">
                     <td style={{ padding: '8px 8px 8px 0' }}>
                       <Input value={row.level} onChange={(e) => updateRow(i, { level: e.target.value })} style={{ width: 120 }} />
                     </td>
@@ -273,7 +273,7 @@ export default function PaymentConfigPage() {
             </Card>
           </div>
 
-          {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{error}</p> : null}
+          {error ? <p className="form-error">{error}</p> : null}
           {success ? <p style={{ color: 'var(--color-success)', fontSize: 13 }}>{success}</p> : null}
           <div>
             <Button variant="primary" loading={saveMutation.isPending} disabled={locked} onClick={onSubmit}>

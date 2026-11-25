@@ -245,21 +245,21 @@ export default function PersonnelListPage() {
             </>
           }
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="flex-col gap-16">
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
               <Avatar name={`${detail.prenom} ${detail.nom}`} size="md" photoUrl={detail.photoUrl} />
               <div>
                 <div style={{ fontWeight: 600, fontSize: 18 }}>{detail.prenom} {detail.nom}</div>
-                <div style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>{roleLabel(detail.role)}</div>
+                <div className="text-body text-muted">{roleLabel(detail.role)}</div>
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14 }}>
-                <span style={{ color: 'var(--color-text-muted)' }}>Téléphone</span>
+                <span className="text-muted">Téléphone</span>
                 <span>{detail.tel}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14 }}>
-                <span style={{ color: 'var(--color-text-muted)' }}>Email</span>
+                <span className="text-muted">Email</span>
                 <span style={{ overflowWrap: 'anywhere' }}>{detail.email}</span>
               </div>
             </div>
@@ -320,7 +320,7 @@ export default function PersonnelListPage() {
           </>
         }
       >
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <form onSubmit={onSubmit} className="flex-col gap-12">
           <Field label="Prénom" required>
             <Input value={prenom} onChange={(e) => setPrenom(e.target.value)} required />
           </Field>
@@ -376,7 +376,7 @@ export default function PersonnelListPage() {
               </Field>
             </>
           ) : null}
-          {formError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{formError}</p> : null}
+          {formError ? <p className="form-error">{formError}</p> : null}
         </form>
       </Sheet>
     </div>

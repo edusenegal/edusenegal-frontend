@@ -141,7 +141,7 @@ export default function AttendanceClassPage() {
         <Table columns={columns} rows={absentQuery.data ?? []} rowKey={(s) => s.studentId} />
       </StateView>
 
-      <Card padded style={{ marginTop: 'var(--space-lg)' }}>
+      <Card padded className="mt-lg">
         <CardHeader title="Par créneau — aujourd'hui" />
         <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: -4, marginBottom: 12 }}>
           Taux de présence/absence en temps réel, créneau par créneau, pour cette classe.
@@ -162,7 +162,7 @@ export default function AttendanceClassPage() {
         </StateView>
       </Card>
 
-      <Card padded style={{ marginTop: 'var(--space-lg)' }}>
+      <Card padded className="mt-lg">
         <CardHeader
           title="Évolution du taux de présence et d'absence"
           action={<Segmented<AttendanceTrendGranularity> options={GRANULARITY_OPTIONS} value={trendGranularity} onChange={setTrendGranularity} />}

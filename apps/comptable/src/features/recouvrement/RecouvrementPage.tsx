@@ -208,7 +208,7 @@ export default function RecouvrementPage() {
     { key: 'encaisse', header: 'Encaissé', align: 'right', render: (r) => fmtXOF(r.collected) },
     { key: 'taux', header: 'Taux', align: 'right', render: (r) => `${fmtPct(r.rate)}%` },
     { key: 'statut', header: 'Statut', render: (r) => <Badge tone={STATUS_TONE[r.status] ?? 'neutral'}>{STATUS_LABEL[r.status] ?? r.status}</Badge> },
-    { key: 'go', header: '', align: 'right', render: () => <span style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>Détails ›</span> },
+    { key: 'go', header: '', align: 'right', render: () => <span className="text-sm text-muted">Détails ›</span> },
   ];
 
   const paymentColumns: Column<PaymentTransaction>[] = [
@@ -252,10 +252,10 @@ export default function RecouvrementPage() {
           <div style={{ marginTop: 10 }}>
             <Table columns={studentColumns} rows={pageRows} rowKey={(r) => r.studentId} onRowClick={openDetail} />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, fontSize: 13 }}>
-              <span style={{ color: 'var(--color-text-muted)' }}>
+              <span className="text-muted">
                 {filtered.length} élève(s) · page {Math.min(page + 1, totalPages)} / {totalPages}
               </span>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div className="flex gap-8">
                 <Button variant="ghost" size="sm" disabled={page <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
                   Précédent
                 </Button>
@@ -303,13 +303,13 @@ export default function RecouvrementPage() {
               <section>
                 <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', margin: '0 0 6px' }}>Parent(s) / tuteur(s)</p>
                 {detailQuery.data.detail.parents.length === 0 ? (
-                  <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Aucun parent rattaché.</p>
+                  <p className="text-body text-muted">Aucun parent rattaché.</p>
                 ) : (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                     {detailQuery.data.detail.parents.map((p) => (
                       <div key={p.id} style={{ border: '1px solid var(--color-border)', borderRadius: 10, padding: '8px 12px', minWidth: 180 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600 }}>{p.prenom} {p.nom}</div>
-                        <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>{p.telephone ?? 'Téléphone non renseigné'}</div>
+                        <div className="text-body text-semi">{p.prenom} {p.nom}</div>
+                        <div className="text-sm text-muted">{p.telephone ?? 'Téléphone non renseigné'}</div>
                       </div>
                     ))}
                   </div>
@@ -320,7 +320,7 @@ export default function RecouvrementPage() {
               {progress ? (
                 <section style={{ border: '1px solid var(--color-border)', borderRadius: 12, padding: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>
+                    <span className="text-body text-semi">
                       Progression · {progress.progressPercentage}%
                     </span>
                     <Badge tone={STATUS_TONE[progress.status] ?? 'neutral'}>{STATUS_LABEL[progress.status] ?? progress.status}</Badge>
@@ -341,7 +341,7 @@ export default function RecouvrementPage() {
               <section>
                 <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', margin: '0 0 6px' }}>Paiements détaillés</p>
                 {detailQuery.data.history.length === 0 ? (
-                  <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Aucun paiement enregistré.</p>
+                  <p className="text-body text-muted">Aucun paiement enregistré.</p>
                 ) : (
                   <Table columns={paymentColumns} rows={detailQuery.data.history} rowKey={(t) => t.id} />
                 )}
@@ -352,7 +352,7 @@ export default function RecouvrementPage() {
                   {alertMsg}
                 </p>
               ) : !isOverdue ? (
-                <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                <p className="text-sm text-muted">
                   L'élève est à jour — aucune alerte de retard à envoyer.
                 </p>
               ) : null}

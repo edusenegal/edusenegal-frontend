@@ -98,7 +98,7 @@ export function PersonalDocumentsSection({ ownerId, ownerType }: PersonalDocumen
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="flex-col gap-12">
       <div
         style={{
           display: 'grid',
@@ -112,7 +112,7 @@ export function PersonalDocumentsSection({ ownerId, ownerType }: PersonalDocumen
         }}
       >
         <Field label="Type">
-          <Select value={type} onChange={(e) => setType(e.target.value as PersonalDocumentType)} style={{ width: '100%' }}>
+          <Select value={type} onChange={(e) => setType(e.target.value as PersonalDocumentType)} className="w-full">
             {availableTypes.map((t) => (
               <option key={t} value={t}>
                 {TYPE_LABEL[t]}
@@ -121,15 +121,15 @@ export function PersonalDocumentsSection({ ownerId, ownerType }: PersonalDocumen
           </Select>
         </Field>
         <Field label="Titre" required>
-          <Input value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex. CNI recto-verso" style={{ width: '100%' }} />
+          <Input value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex. CNI recto-verso" className="w-full" />
         </Field>
         <Field label="Description">
-          <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Facultatif" style={{ width: '100%' }} />
+          <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Facultatif" className="w-full" />
         </Field>
         <Field label="Fichier" required>
           <input ref={fileInputRef} type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ width: '100%', fontSize: 12.5 }} />
         </Field>
-        <Button variant="primary" loading={uploadMutation.isPending} onClick={onSubmit} style={{ width: '100%' }}>
+        <Button variant="primary" loading={uploadMutation.isPending} onClick={onSubmit} className="w-full">
           Déposer
         </Button>
       </div>

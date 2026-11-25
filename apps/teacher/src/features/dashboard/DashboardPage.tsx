@@ -63,7 +63,7 @@ export default function DashboardPage() {
       <Card padded style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: 15, margin: '0 0 10px' }}>Mes classes</h2>
         <StateView loading={classesQuery.isLoading} error={classesQuery.error} empty={classes.length === 0}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="flex-col gap-8">
             {classes.map((c) => (
               <div
                 key={c.id}
@@ -72,7 +72,7 @@ export default function DashboardPage() {
                 <span>
                   {c.nom} {c.estPrincipal ? '— Professeur principal' : ''}
                 </span>
-                <span style={{ color: 'var(--color-text-muted)' }}>{c.effectif} élève(s)</span>
+                <span className="text-muted">{c.effectif} élève(s)</span>
               </div>
             ))}
           </div>

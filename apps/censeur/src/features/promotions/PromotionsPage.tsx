@@ -188,7 +188,7 @@ export default function PromotionsPage() {
                   }}
                 >
                   {studentsOfIndivClass.length === 0 ? (
-                    <span style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Aucun élève dans cette classe.</span>
+                    <span className="text-body text-muted">Aucun élève dans cette classe.</span>
                   ) : (
                     <>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, paddingBottom: 4, borderBottom: '1px solid var(--color-border)' }}>

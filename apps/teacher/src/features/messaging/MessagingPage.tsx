@@ -234,7 +234,7 @@ export default function MessagingPage() {
                       }
                     }}
                     placeholder="Votre message…" aria-label="Votre message"
-                    style={{ flex: 1 }}
+                    className="flex-1"
                   />
                   <Button variant="primary" size="sm" loading={sendMutation.isPending} onClick={onSend}>
                     Envoyer
@@ -265,7 +265,7 @@ export default function MessagingPage() {
               error={membersQuery.error}
               empty={(membersQuery.data ?? []).length === 0}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="flex-col gap-6">
                 {(membersQuery.data ?? []).map((m) => (
                   <div
                     key={m.userId}

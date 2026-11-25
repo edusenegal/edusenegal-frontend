@@ -43,7 +43,7 @@ export default function NotificationsPage() {
         title="Notifications"
         subtitle="Annonces et alertes reçues."
         action={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-8">
             <Button variant="secondary" size="sm" loading={markAllMutation.isPending} onClick={() => markAllMutation.mutate()}>
               Tout marquer comme lu
             </Button>
@@ -88,7 +88,7 @@ export default function NotificationsPage() {
                     >
                       {n.corps}
                     </div>
-                    <div style={{ fontSize: 11.5, color: 'var(--color-text-faint)' }}>{n.recueLe}</div>
+                    <div className="text-xs text-faint">{n.recueLe}</div>
                     {isNote ? (
                       <div style={{ fontSize: 11.5, color: 'var(--color-primary)', marginTop: 4 }}>Voir le détail →</div>
                     ) : null}

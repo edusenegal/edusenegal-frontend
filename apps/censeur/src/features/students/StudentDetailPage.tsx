@@ -206,7 +206,7 @@ export default function StudentDetailPage() {
             ))}
           </Select>
         </Field>
-        {assignError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{assignError}</p> : null}
+        {assignError ? <p className="form-error">{assignError}</p> : null}
       </Sheet>
     </div>
   );

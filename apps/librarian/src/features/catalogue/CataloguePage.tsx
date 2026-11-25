@@ -204,7 +204,7 @@ export default function CataloguePage() {
           </>
         }
       >
-        <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <form onSubmit={onSubmit} className="flex-col gap-12">
           <Field label="Titre" required>
             <Input value={titre} onChange={(e) => setTitre(e.target.value)} required />
           </Field>
@@ -234,7 +234,7 @@ export default function CataloguePage() {
               <Input type="number" min={1} value={copies} onChange={(e) => setCopies(e.target.value)} />
             </Field>
           ) : null}
-          {formError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{formError}</p> : null}
+          {formError ? <p className="form-error">{formError}</p> : null}
         </form>
       </Sheet>
 

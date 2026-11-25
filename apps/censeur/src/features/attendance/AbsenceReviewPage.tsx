@@ -79,7 +79,7 @@ export default function AbsenceReviewPage() {
             {a.reason} {a.hasJustification ? '📎' : null}
           </span>
         ) : (
-          <span style={{ color: 'var(--color-text-faint)' }}>Non justifiée</span>
+          <span className="text-faint">Non justifiée</span>
         ),
     },
     {
@@ -92,7 +92,7 @@ export default function AbsenceReviewPage() {
       header: 'Actions',
       render: (a) =>
         a.status === 'APPROVED' || a.status === 'REJECTED' ? (
-          <span style={{ color: 'var(--color-text-faint)' }}>Traitée{a.reviewedByNom ?? a.reviewedBy ? ` — ${a.reviewedByNom ?? a.reviewedBy}` : ''}</span>
+          <span className="text-faint">Traitée{a.reviewedByNom ?? a.reviewedBy ? ` — ${a.reviewedByNom ?? a.reviewedBy}` : ''}</span>
         ) : (
           <div className={styles.actionRow}>
             {a.status === 'PENDING' ? (

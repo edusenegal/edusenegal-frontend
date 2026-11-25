@@ -249,7 +249,7 @@ export default function ClassDetailPage() {
                   <div className={styles.panel}>
                     <div className={styles.panelTitle}>Professeur principal</div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <Select value={homeroomDraft} onChange={(e) => setHomeroomDraft(e.target.value)} style={{ flex: 1 }}>
+                      <Select value={homeroomDraft} onChange={(e) => setHomeroomDraft(e.target.value)} className="flex-1">
                         <option value="">— Aucun —</option>
                         {(teacherList.data ?? []).map((t) => (
                           <option key={t.id} value={t.id}>
@@ -271,7 +271,7 @@ export default function ClassDetailPage() {
                   <div className={styles.panel}>
                     <div className={styles.panelTitle}>Salle de classe par défaut</div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <Select value={roomDraft} onChange={(e) => setRoomDraft(e.target.value)} style={{ flex: 1 }}>
+                      <Select value={roomDraft} onChange={(e) => setRoomDraft(e.target.value)} className="flex-1">
                         <option value="">— Aucune —</option>
                         {(roomList.data ?? []).map((r) => (
                           <option key={r.id} value={r.id}>
@@ -317,7 +317,7 @@ export default function ClassDetailPage() {
 
                 <div className={styles.calHead}>
                   <h3 className={styles.sectionTitle}>Élèves de la classe</h3>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div className="flex gap-8">
                     <Input
                       value={studentSearch}
                       onChange={(e) => setStudentSearch(e.target.value)}

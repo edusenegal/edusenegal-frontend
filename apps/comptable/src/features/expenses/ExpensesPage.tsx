@@ -272,7 +272,7 @@ export default function ExpensesPage() {
         title="Dépenses"
         subtitle="Demandes de paiement de l’établissement — saisie, soumission et décision finale du circuit de validation."
         action={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-8">
             <Button
               variant="secondary"
               loading={exportMutation.isPending}
@@ -324,10 +324,10 @@ export default function ExpensesPage() {
         <StateView loading={list.isLoading} error={list.error} empty={filtered.length === 0}>
           <Table columns={columns} rows={filtered} rowKey={(r) => r.id} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, fontSize: 13 }}>
-            <span style={{ color: 'var(--color-text-muted)' }}>
+            <span className="text-muted">
               {totalElements} dépense(s) · page {page + 1} / {Math.max(1, totalPages)}
             </span>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="flex gap-8">
               <Button variant="ghost" size="sm" disabled={page <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
                 Précédent
               </Button>
@@ -385,18 +385,18 @@ export default function ExpensesPage() {
           <Field label="Fournisseur">
             <Input value={form.fournisseur} onChange={(e) => setForm((f) => ({ ...f, fournisseur: e.target.value }))} />
           </Field>
-          {formError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{formError}</p> : null}
+          {formError ? <p className="form-error">{formError}</p> : null}
         </form>
       </Sheet>
 
       <Sheet title="Détails de la dépense" open={detail != null} onClose={() => { setDetail(null); setDecisionError(null); }} width="lg">
         {detail ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <p style={{ fontSize: 13 }}>
+          <div className="flex-col gap-12">
+            <p className="text-body">
               <strong>{detail.libelle}</strong> · {CATEGORY_LABEL[detail.categorie]} ·{' '}
               <Badge tone={STATUS_TONE[detail.statut]}>{STATUS_LABEL[detail.statut]}</Badge>
             </p>
-            <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+            <p className="text-body text-muted">
               Montant : <strong>{fmtXOF(detail.montantFcfa)}</strong> · Date : {detail.dateDepense}
               {detail.fournisseur ? <> · Fournisseur : {detail.fournisseur}</> : null}
             </p>
@@ -404,13 +404,13 @@ export default function ExpensesPage() {
               <p style={{ fontSize: 13, color: 'var(--color-danger)' }}>Motif du rejet : {detail.motifRejet}</p>
             ) : null}
             {detail.statut === 'validee' && detail.soldeApresFcfa != null ? (
-              <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+              <p className="text-body text-muted">
                 Solde avant : <strong>{fmtXOF(detail.soldeAvantFcfa ?? 0)}</strong> · Solde maintenant :{' '}
                 <strong>{fmtXOF(detail.soldeApresFcfa)}</strong>
               </p>
             ) : null}
 
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="flex gap-8">
               {detail.statut === 'brouillon' ? (
                 <>
                   <Button
@@ -444,7 +444,7 @@ export default function ExpensesPage() {
             </div>
 
             {decisionError ? (
-              <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{decisionError}</p>
+              <p className="form-error">{decisionError}</p>
             ) : null}
             {detail.statut === 'en_attente' ? (
               <div style={{ border: '1px solid var(--color-border)', borderRadius: 10, padding: 10 }}>
@@ -504,7 +504,7 @@ export default function ExpensesPage() {
                 <p style={{ color: 'var(--color-danger)', fontSize: 13, margin: '0 0 6px' }}>{attachmentError}</p>
               ) : null}
               {detail.piecesJointes.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Aucun justificatif déposé.</p>
+                <p className="text-body text-muted">Aucun justificatif déposé.</p>
               ) : (
                 <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {detail.piecesJointes.map((url, index) => {
@@ -514,7 +514,7 @@ export default function ExpensesPage() {
                       downloadAttachmentMutation.variables?.id === detail.id &&
                       downloadAttachmentMutation.variables?.index === index;
                     return (
-                      <li key={url} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <li key={url} className="flex items-center gap-8">
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{filename}</span>
                         <Button
                           variant="ghost"

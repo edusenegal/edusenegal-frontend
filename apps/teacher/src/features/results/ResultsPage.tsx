@@ -150,8 +150,8 @@ export default function ResultsPage() {
                     </div>
                   }
                 />
-                {downloadError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{downloadError}</p> : null}
-                {previewError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{previewError}</p> : null}
+                {downloadError ? <p className="form-error">{downloadError}</p> : null}
+                {previewError ? <p className="form-error">{previewError}</p> : null}
                 <Table columns={columns} rows={resultQuery.data.matieres} rowKey={(s) => s.subjectId} />
               </>
             ) : (

@@ -48,7 +48,7 @@ export function ClassesStep({ label, onLabel, dateDebut, onDateDebut, dateFin, o
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className="flex-col gap-24">
       <Card padded>
         <CardHeader title="Nouvelle année scolaire" />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginTop: 12 }}>
@@ -85,7 +85,7 @@ export function ClassesStep({ label, onLabel, dateDebut, onDateDebut, dateFin, o
                 </thead>
                 <tbody>
                   {levelRows.map((row) => (
-                    <tr key={row.key} style={{ borderTop: '1px solid var(--color-border)' }}>
+                    <tr key={row.key} className="border-top">
                       <td style={{ padding: '8px 8px 8px 0' }}>
                         <Select
                           value={row.series ?? ''}

@@ -489,7 +489,7 @@ export default function AttendancePage() {
               {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, margin: '0 0 8px' }}>{error}</p> : null}
               {saved ? <p style={{ color: 'var(--color-success)', fontSize: 13, margin: '0 0 8px' }}>Appel enregistré.</p> : null}
               <StateView loading={rosterQuery.isLoading} error={rosterQuery.error} empty={sortedRoster.length === 0}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div className="flex-col gap-6">
                   {sortedRoster.map((s) => (
                     <div
                       key={s.id}
@@ -625,7 +625,7 @@ export default function AttendancePage() {
               error={detailRosterQuery.error}
               empty={detailRosterQuery.data?.length === 0}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="flex-col gap-6">
                 {(detailRosterQuery.data ?? []).map((s) => (
                   <div
                     key={s.id}

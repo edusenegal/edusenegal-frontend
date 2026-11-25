@@ -206,7 +206,7 @@ function ScholarshipDetail({
   onRecorded(updated: Scholarship): void;
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="flex-col gap-16">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, fontSize: 13.5 }}>
         <div>
           <strong>Structure payeuse :</strong> {scholarship.payeurNom} ({scholarship.payeurType})
@@ -340,7 +340,7 @@ function SliceRow({
           <Field label="Note" hint="Facultatif.">
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
           </Field>
-          {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{error}</p> : null}
+          {error ? <p className="form-error">{error}</p> : null}
           <Button variant="primary" loading={mutation.isPending} disabled={!paidFcfa} onClick={() => mutation.mutate()}>
             Valider le versement
           </Button>

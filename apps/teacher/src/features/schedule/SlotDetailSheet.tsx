@@ -99,8 +99,8 @@ export function SlotDetailSheet({ slot, slotDate, onClose }: SlotDetailSheetProp
   return (
     <Sheet title={slot ? `${slot.matiere ?? 'Créneau'} — ${slot.classe}` : 'Créneau'} open={slot !== null} onClose={onClose}>
       {slot ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>
+        <div className="flex-col gap-16">
+          <div className="text-body text-muted">
             {slot.jour} · {slot.heureDebut} – {slot.heureFin}
             {slot.salle ? <> · Salle {slot.salle}</> : null}
           </div>
@@ -134,11 +134,11 @@ export function SlotDetailSheet({ slot, slotDate, onClose }: SlotDetailSheetProp
                     key={doc.id}
                     style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid var(--color-border)', borderRadius: 8, padding: '6px 10px' }}
                   >
-                    <a href={doc.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 13 }}>
+                    <a href={doc.downloadUrl} target="_blank" rel="noreferrer" className="text-body">
                       {doc.titre}
                     </a>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 11.5, color: 'var(--color-text-faint)' }}>{fmtBytes(doc.fileSizeBytes)}</span>
+                    <span className="flex items-center gap-8">
+                      <span className="text-xs text-faint">{fmtBytes(doc.fileSizeBytes)}</span>
                       <Button variant="ghost" size="sm" onClick={() => { void confirm({ title: 'Supprimer le document', message: 'Supprimer ce document du créneau ?', danger: true }).then((ok) => { if (ok) removeFile.mutate(doc.id); }); }}>
                         Supprimer
                       </Button>
@@ -157,7 +157,7 @@ export function SlotDetailSheet({ slot, slotDate, onClose }: SlotDetailSheetProp
                     placeholder="Ex: Chapitre 3 — Les fractions"
                   />
                 </Field>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div className="flex items-center gap-8">
                   <input ref={fileInputRef} type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ fontSize: 12.5 }} />
                   <Button
                     variant="secondary"

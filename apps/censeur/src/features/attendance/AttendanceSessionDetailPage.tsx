@@ -99,9 +99,9 @@ export default function AttendanceSessionDetailPage() {
       key: 'justification',
       header: 'Justification',
       render: (s) => {
-        if (s.status !== 'ABSENT' || !s.absenceRequestId) return <span style={{ color: 'var(--color-text-faint)' }}>—</span>;
+        if (s.status !== 'ABSENT' || !s.absenceRequestId) return <span className="text-faint">—</span>;
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="flex items-center gap-6">
             {s.absenceStatus ? (
               <Badge tone={ABSENCE_STATUS_TONE[s.absenceStatus]}>{ABSENCE_STATUS_LABEL[s.absenceStatus]}</Badge>
             ) : null}
@@ -262,7 +262,7 @@ export default function AttendanceSessionDetailPage() {
               </div>
             ) : null}
 
-            {formError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{formError}</p> : null}
+            {formError ? <p className="form-error">{formError}</p> : null}
           </div>
         ) : null}
       </Sheet>

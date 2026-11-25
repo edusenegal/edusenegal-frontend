@@ -57,11 +57,11 @@ export default function AcademicYearPage() {
               >
                 <div>
                   <strong>{y.label}</strong>
-                  <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                  <div className="text-sm text-muted">
                     {y.dateDebut} → {y.dateFin}
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="flex items-center gap-10">
                   <Badge tone={STATUS_TONE[y.statut]}>{STATUS_LABEL[y.statut]}</Badge>
                   {y.statut === 'ouverte' ? (
                     <Button

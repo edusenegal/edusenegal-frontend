@@ -130,7 +130,7 @@ export function StudentFormSheet({ open, onClose, defaultClassId }: StudentFormS
       }
     >
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-2">
           <Field label="Prénom" required error={errors.prenom?.message}>
             <Input {...register('prenom')} placeholder="Ex. Awa" aria-invalid={!!errors.prenom} />
           </Field>
@@ -154,7 +154,7 @@ export function StudentFormSheet({ open, onClose, defaultClassId }: StudentFormS
             </p>
           ) : null}
         </Field>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-2">
           <Field label="Sexe" required>
             <Select {...register('sexe')}>
               <option value="F">Féminin</option>
@@ -168,7 +168,7 @@ export function StudentFormSheet({ open, onClose, defaultClassId }: StudentFormS
         <Field label="Téléphone (élève ou tuteur)">
           <Input {...register('tel')} />
         </Field>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="grid-2">
           <Field label="Prénom du parent / tuteur">
             <Input {...register('parentPrenom')} placeholder="Ex. Fatou" />
           </Field>
@@ -182,7 +182,7 @@ export function StudentFormSheet({ open, onClose, defaultClassId }: StudentFormS
             Si ce numéro existe déjà, le parent est relié automatiquement ; sinon son compte est créé.
           </p>
         </Field>
-        {errors.root ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{errors.root.message}</p> : null}
+        {errors.root ? <p className="form-error">{errors.root.message}</p> : null}
       </form>
     </Sheet>
   );

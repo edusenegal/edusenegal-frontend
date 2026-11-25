@@ -289,7 +289,7 @@ export default function MessagingPage() {
                     .reverse()
                     .map((m) => (
                       <div key={m.id} style={{ padding: '6px 10px', borderRadius: 8, background: 'var(--color-surface-muted)' }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span className="flex items-center gap-6">
                           <Avatar name={m.auteurNom} photoUrl={m.auteurPhotoUrl} size="sm" />
                           <span style={{ fontSize: 12, fontWeight: 600 }}>{m.auteurNom}</span>
                         </span>
@@ -323,7 +323,7 @@ export default function MessagingPage() {
                       }
                     }}
                     placeholder="Votre message…" aria-label="Votre message"
-                    style={{ flex: 1 }}
+                    className="flex-1"
                   />
                   <Button variant="primary" size="sm" loading={sendMutation.isPending} onClick={onSend}>
                     Envoyer
@@ -351,7 +351,7 @@ export default function MessagingPage() {
               <Button size="sm" variant="ghost" onClick={() => setMembersOpen(false)}>Fermer</Button>
             </div>
             <StateView loading={membersQuery.isLoading} error={membersQuery.error} empty={(membersQuery.data ?? []).length === 0}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="flex-col gap-6">
                 {(membersQuery.data ?? []).map((m) => (
                   <div key={m.userId} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', border: '1px solid var(--color-border)', borderRadius: 8 }}>
                     <Avatar name={m.nom} photoUrl={m.photoUrl} size="sm" />

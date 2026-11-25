@@ -170,7 +170,7 @@ export default function WalletPage() {
                     }}
                   >
                     <span>{s.nom}</span>
-                    <span style={{ color: 'var(--color-text-muted)' }}>{s.classe}</span>
+                    <span className="text-muted">{s.classe}</span>
                   </button>
                 ))}
               </div>
@@ -214,7 +214,7 @@ export default function WalletPage() {
                     : "Aucun mouvement enregistré pour l'instant."
                 }
                 action={
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div className="flex gap-8">
                     <Button variant="secondary" onClick={() => setDebitOpen(true)}>
                       Débiter
                     </Button>
@@ -287,7 +287,7 @@ export default function WalletPage() {
           >
             <Textarea value={creditNote} onChange={(e) => setCreditNote(e.target.value)} rows={3} />
           </Field>
-          {creditError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{creditError}</p> : null}
+          {creditError ? <p className="form-error">{creditError}</p> : null}
         </div>
       </Sheet>
 
@@ -319,7 +319,7 @@ export default function WalletPage() {
           <Field label="Motif" required hint="Correction manuelle exceptionnelle — jamais un achat de ticket resto.">
             <Textarea value={debitNote} onChange={(e) => setDebitNote(e.target.value)} rows={3} />
           </Field>
-          {debitError ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{debitError}</p> : null}
+          {debitError ? <p className="form-error">{debitError}</p> : null}
         </div>
       </Sheet>
     </div>
