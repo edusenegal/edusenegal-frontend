@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Field, Select, StateView, useConfirm } from '@/components/ui';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { Badge, Button, DateInput, Field, Select, StateView, Textarea, useConfirm } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
-import type { ClassEvent, EventType } from '@/types/domain';
+import { isoToFR, todayISO } from '@/utils/format';
+import styles from './TeacherDetailPage.module.css';
 
+/** Absences du personnel, saisies par la direction — alimentent le calcul d'une demande de paiement en mode "par jour". */
 export function AbsencesTab({ teacherId }: { teacherId: string }) {
   const { staffAbsences } = useServices();
   const queryClient = useQueryClient();
@@ -101,20 +103,3 @@ export function AbsencesTab({ teacherId }: { teacherId: string }) {
     </>
   );
 }
-
-
-const SCHEDULE_DAYS: TeacherScheduleSlot['jour'][] = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-
-const EVENT_TONE: Record<EventType, 'info' | 'warning' | 'danger' | 'neutral'> = {
-  Devoir: 'info',
-  Composition: 'warning',
-  Examen: 'danger',
-  'Conseil de classe': 'neutral',
-};
-
-/**
- * Emploi du temps de l'enseignant (lecture seule pour le directeur) ET les
- * évaluations qu'il a planifiées — devoirs, examens, compositions.
- * Données réelles : `GET /timetables/teacher/{id}` et `GET /exams/teacher/{id}`
- * (schedule-service), toutes classes confondues.
- */

@@ -50,7 +50,6 @@ export default function ClosedYearDetailPage() {
 
   const [tab, setTab] = useState<Tab>('academique');
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
 
   // ── Données communes ──────────────────────────────────────────────
   const yearQuery = useQuery({
@@ -215,7 +214,6 @@ export default function ClosedYearDetailPage() {
         onChange={(v) => {
           setTab(v);
           setSelectedClassId(null);
-          setSelectedStudentId(null);
         }}
       />
 

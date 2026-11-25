@@ -36,7 +36,7 @@ export function ScheduleSlotSheet({ classId, classSubjects, classTeachers, open,
   const classQuery = useQuery({ queryKey: ['class', classId], queryFn: () => classes.get(classId) });
   const roomList = useQuery({ queryKey: ['rooms'], queryFn: () => rooms.list() });
 
-  const { register, handleSubmit, reset, watch, setValue, setError: setFormError, formState: { errors } } = useZodForm(
+  const { register, handleSubmit, reset, watch, setError: setFormError, formState: { errors } } = useZodForm(
     slotSchema,
     {
       defaultValues: {

@@ -1,11 +1,25 @@
-import { useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Card, DateInput, Field, Input, Select, Sheet, StateView, Textarea, useConfirm } from '@/components/ui';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { Button, Card, Field, Input, Select, Sheet, StateView } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
-import { buildDownloadFilename, downloadBlob, fmtXOF, isoToFR, todayISO, exportCsv } from '@/utils/format';
+import { buildDownloadFilename, downloadBlob, fmtXOF } from '@/utils/format';
 import type { SalaryMode, SignedDocument, Teacher } from '@/types/domain';
+import styles from './TeacherDetailPage.module.css';
 
+const SALARY_MODE_LABEL: Record<SalaryMode, string> = {
+  fixe: 'Fixe (mensuel)',
+  par_jour: 'Par jour travaillé',
+  par_heure: 'Par heure',
+};
+
+/**
+ * Éditeur de salaire + historique des bulletins — un seul des trois montants
+ * est pertinent selon `salaryMode` (même règle qu'`UpdateSalaryRequest`
+ * côté backend) ; `teachers.updateSalary` revalide côté mock, mais on évite
+ * déjà ici de soumettre les deux champs non pertinents.
+ */
 export function RemunerationTab({ teacherId, teacher }: { teacherId: string; teacher: Teacher }) {
   const { teachers, signatures, school } = useServices();
   // École publique → enseignants payés par l'État (même règle que SalaryRequestsPage).
@@ -202,7 +216,7 @@ export function RemunerationTab({ teacherId, teacher }: { teacherId: string; tea
       ) : null}
       {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, marginTop: -4 }}>{error}</p> : null}
 
-      <h3 className={styles.sectionTitle} className="mt-lg">
+      <h3 className={`${styles.sectionTitle} mt-lg`}>
         Historique des bulletins de paie
       </h3>
       <StateView
@@ -374,5 +388,3 @@ export function RemunerationTab({ teacherId, teacher }: { teacherId: string; tea
     </>
   );
 }
-
-/** Absences du personnel, saisies par la direction — alimentent le calcul d'une demande de paiement en mode "par jour". */

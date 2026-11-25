@@ -142,7 +142,7 @@ export default function BasculePage() {
           variant="primary"
           disabled={!picked[u.studentId]}
           loading={assign.isPending && assign.variables?.studentId === u.studentId}
-          onClick={() => assign.mutate({ studentId: u.studentId, classId: picked[u.studentId] })}
+          onClick={() => assign.mutate({ studentId: u.studentId, classId: picked[u.studentId] ?? '' })}
         >
           Affecter
         </Button>

@@ -39,7 +39,7 @@ function SubjectCheckboxList({
             cursor: 'pointer',
           }}
         >
-          <input type="checkbox" checked={selectedIds.includes(sub.id)} onChange={() => onToggle(sub.id)} aria-label={sub.name} />
+          <input type="checkbox" checked={selectedIds.includes(sub.id)} onChange={() => onToggle(sub.id)} aria-label={sub.nom} />
           {sub.nom}
         </label>
       ))}
@@ -96,7 +96,7 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
   const [subjectIds, setSubjectIds] = useState<string[]>([]);
 
   /* ---- Core form fields (nom, tel, email, statut) via Zod ---- */
-  const { register, handleSubmit, reset, setError: setFormError, formState: { errors } } = useZodForm(
+  const { register, handleSubmit, reset, formState: { errors } } = useZodForm(
     teacherSchema,
     {
       defaultValues: {

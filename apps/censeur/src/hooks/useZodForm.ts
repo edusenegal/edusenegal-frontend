@@ -1,13 +1,13 @@
-import { useForm, type UseFormProps, type FieldValues, type UseFormReturn } from 'react-hook-form';
-import type { ZodType, ZodError, ZodIssue } from 'zod';
+import { useForm, type FieldValues, type Resolver, type UseFormProps, type UseFormReturn } from 'react-hook-form';
+import type { ZodError, ZodIssue, ZodType } from 'zod';
 
 /**
  * Résolveur Zod léger pour react-hook-form — pas besoin de @hookform/resolvers.
  *
  * Compatible Zod v4 et react-hook-form v7.
  */
-function zodResolver<T extends FieldValues>(schema: ZodType<T>) {
-  return async (values: T) => {
+function zodResolver<T extends FieldValues>(schema: ZodType<T>): Resolver<T, unknown, T> {
+  return async (values) => {
     const result = schema.safeParse(values);
     if (result.success) {
       return { values: result.data, errors: {} };
@@ -19,7 +19,11 @@ function zodResolver<T extends FieldValues>(schema: ZodType<T>) {
         fieldErrors[path] = { type: issue.code, message: issue.message };
       }
     }
-    return { values: {} as T, errors: fieldErrors };
+    // `ResolverError.values` est typé `Record<string, never>` : aucune valeur
+    // n'est remontée quand la validation échoue.
+    return { values: {}, errors: fieldErrors } as ReturnType<Resolver<T, unknown, T>> extends Promise<infer R>
+      ? R
+      : never;
   };
 }
 
@@ -33,9 +37,9 @@ function zodResolver<T extends FieldValues>(schema: ZodType<T>) {
  */
 export function useZodForm<T extends FieldValues>(
   schema: ZodType<T>,
-  props?: Omit<UseFormProps<T>, 'resolver'>,
-): UseFormReturn<T> {
-  return useForm<T>({
+  props?: Omit<UseFormProps<T, unknown, T>, 'resolver'>,
+): UseFormReturn<T, unknown, T> {
+  return useForm<T, unknown, T>({
     ...props,
     resolver: zodResolver(schema),
   });

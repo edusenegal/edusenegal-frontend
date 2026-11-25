@@ -50,7 +50,7 @@ export function StudentFormSheet({ open, onClose, defaultClassId }: StudentFormS
 
   const classList = useQuery({ queryKey: ['classes'], queryFn: () => classes.list(), enabled: open });
 
-  const { register, handleSubmit, reset, setError: setFormError, formState: { errors, isSubmitting } } = useZodForm(
+  const { register, handleSubmit, reset, setError: setFormError, formState: { errors } } = useZodForm(
     studentSchema,
     {
       defaultValues: {

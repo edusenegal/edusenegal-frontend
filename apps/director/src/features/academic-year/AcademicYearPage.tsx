@@ -105,7 +105,7 @@ export default function AcademicYearPage() {
                       onClick={async () => {
                         if (
                           await confirm({
-                            title: 'Clôturer l'année',
+                            title: 'Clôturer l’année',
                             message: `Clôturer l'année scolaire ${y.label} ? Cette action est définitive.`,
                             danger: true,
                           })

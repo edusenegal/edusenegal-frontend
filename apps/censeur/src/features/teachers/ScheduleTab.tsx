@@ -1,8 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
-import { Card, StateView } from '@/components/ui';
+import { Badge, Button, Card, StateView } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
-import type { TeacherScheduleSlot } from '@/types/domain';
+import { exportCsv } from '@/utils/format';
+import type { ClassEvent, EventType, TeacherScheduleSlot } from '@/types/domain';
 
+const SCHEDULE_DAYS: TeacherScheduleSlot['jour'][] = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+
+const EVENT_TONE: Record<EventType, 'info' | 'warning' | 'danger' | 'neutral'> = {
+  Devoir: 'info',
+  Composition: 'warning',
+  Examen: 'danger',
+  'Conseil de classe': 'neutral',
+};
+
+/**
+ * Emploi du temps du professeur dans cet établissement (lecture seule pour le
+ * censeur/surveillant général) ET les évaluations qu'il a planifiées — devoirs,
+ * examens, compositions. Données réelles via `teachers.getSchedule`
+ * (`GET /timetables/teacher/{id}`) et `teachers.getPlannedEvaluations`
+ * (`GET /exams/teacher/{id}`), schedule-service, toutes classes confondues.
+ */
 export function ScheduleTab({ teacherId }: { teacherId: string }) {
   const { teachers } = useServices();
   const query = useQuery({

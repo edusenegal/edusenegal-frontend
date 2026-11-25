@@ -6,7 +6,7 @@ import { Badge, Button, Card, CardHeader, Field, Select, StateView, Table, Texta
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
 import { fmtXOF } from '@/utils/format';
-import type { ClassClosureSummary, ClassGroup, NiveauReussite, PromotionOverride, PromotionReport, UnplacedStudent, YearResult } from '@/types/domain';
+import type { ClassClosureSummary, ClassGroup, PromotionOverride, PromotionReport, UnplacedStudent, YearResult } from '@/types/domain';
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -496,7 +496,7 @@ export default function CloseYearWizard() {
                 <Table
                   columns={[
                     { key: 'eleve', header: 'Élève', render: (u) => <strong>{nameOf(u.studentId)}</strong> },
-                    { key: 'origine', header: 'Classe d'origine', render: (u) => u.fromClassName },
+                    { key: 'origine', header: 'Classe d’origine', render: (u) => u.fromClassName },
                     { key: 'motif', header: 'Motif', render: (u) => <Badge tone="warning">{REASON_LABEL[u.reason]}</Badge> },
                     {
                       key: 'cible',
@@ -513,7 +513,7 @@ export default function CloseYearWizard() {
                       header: '',
                       align: 'right',
                       render: (u) => (
-                        <Button size="sm" variant="primary" disabled={!picked[u.studentId]} loading={assign.isPending && assign.variables?.studentId === u.studentId} onClick={() => assign.mutate({ studentId: u.studentId, classId: picked[u.studentId] })}>
+                        <Button size="sm" variant="primary" disabled={!picked[u.studentId]} loading={assign.isPending && assign.variables?.studentId === u.studentId} onClick={() => assign.mutate({ studentId: u.studentId, classId: picked[u.studentId] ?? '' })}>
                           Affecter
                         </Button>
                       ),
@@ -588,7 +588,7 @@ export default function CloseYearWizard() {
             onClick={async () => {
               if (
                 await confirm({
-                  title: 'Clôturer l'année scolaire',
+                  title: 'Clôturer l’année scolaire',
                   message: `Clôturer définitivement l'année ${currentYear?.label} ? Cette action est irréversible.`,
                   danger: true,
                 })

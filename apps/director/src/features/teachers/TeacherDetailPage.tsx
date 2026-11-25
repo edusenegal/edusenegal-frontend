@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Avatar, Badge, Button, Card, DateInput, Field, Input, Segmented, Select, Sheet, StateView, Textarea, useConfirm } from '@/components/ui';
+import { Avatar, Button, Card, Segmented, Select, StateView, useConfirm } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
-import { AppError } from '@/services/errors';
-import { buildDownloadFilename, downloadBlob, fmtXOF, isoToFR, todayISO, exportCsv } from '@/utils/format';
-import type { ClassEvent, EventType, SalaryMode, SignedDocument, StaffStatus, Teacher, TeacherScheduleSlot } from '@/types/domain';
+import type { StaffStatus } from '@/types/domain';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import { TeacherFormSheet } from './TeacherFormSheet';
 import styles from './TeacherDetailPage.module.css';
@@ -22,12 +20,6 @@ const STATUT_LABEL: Record<StaffStatus, string> = {
 };
 
 type Tab = 'profil' | 'classes' | 'emploi' | 'documents' | 'remuneration' | 'absences';
-
-const SALARY_MODE_LABEL: Record<SalaryMode, string> = {
-  fixe: 'Fixe (mensuel)',
-  par_jour: 'Par jour travaillé',
-  par_heure: 'Par heure',
-};
 
 export default function TeacherDetailPage() {
   const { teacherId = '' } = useParams();
@@ -203,7 +195,7 @@ export default function TeacherDetailPage() {
                   </table>
                 </StateView>
 
-                <h3 className={styles.sectionTitle} className="mt-lg">
+                <h3 className={`${styles.sectionTitle} mt-lg`}>
                   Pièces personnelles
                 </h3>
                 <p className={styles.hint}>
