@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import { Badge, Button, Field, Input, Select, Sheet } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
+import { useZodForm } from '@/hooks/useZodForm';
 import type { StaffStatus, Subject, Teacher, TeacherLookupResult } from '@/types/domain';
 
 /**
@@ -53,6 +55,15 @@ interface TeacherFormSheetProps {
 
 type CreationPhase = 'recherche' | 'trouve' | 'formulaire';
 
+const teacherSchema = z.object({
+  nom: z.string().min(1, 'Le nom est obligatoire'),
+  tel: z.string(),
+  email: z.string(),
+  statut: z.enum(['actif', 'suspendu', 'transfere', 'en_attente']),
+});
+
+type TeacherForm = z.infer<typeof teacherSchema>;
+
 /**
  * Création / édition d'un enseignant.
  *
@@ -74,18 +85,28 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
 
   const subjectList = useQuery({ queryKey: ['subjects'], queryFn: () => subjects.list(), enabled: open });
 
+  /* ---- UI state (multi-phase navigation, not form fields) ---- */
   const [phase, setPhase] = useState<CreationPhase>('recherche');
   const [searchTel, setSearchTel] = useState('');
   const [lookupResult, setLookupResult] = useState<TeacherLookupResult | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [subjectIdsAttache, setSubjectIdsAttache] = useState<string[]>([]);
 
-  const [nom, setNom] = useState('');
+  /* ---- subjectIds: managed outside the schema (checkbox array) ---- */
   const [subjectIds, setSubjectIds] = useState<string[]>([]);
-  const [tel, setTel] = useState('');
-  const [email, setEmail] = useState('');
-  const [statut, setStatut] = useState<StaffStatus>('actif');
-  const [error, setError] = useState<string | null>(null);
+
+  /* ---- Core form fields (nom, tel, email, statut) via Zod ---- */
+  const { register, handleSubmit, reset, setError: setFormError, formState: { errors } } = useZodForm(
+    teacherSchema,
+    {
+      defaultValues: {
+        nom: teacher?.nom ?? '',
+        tel: teacher?.tel ?? '',
+        email: teacher?.email ?? '',
+        statut: (teacher?.statut ?? 'actif') as TeacherForm['statut'],
+      },
+    },
+  );
 
   useEffect(() => {
     if (open) {
@@ -94,14 +115,15 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
       setLookupResult(null);
       setLookupError(null);
       setSubjectIdsAttache([]);
-      setNom(teacher?.nom ?? '');
       setSubjectIds(teacher?.subjectIds ?? []);
-      setTel(teacher?.tel ?? '');
-      setEmail(teacher?.email ?? '');
-      setStatut(teacher?.statut ?? 'actif');
-      setError(null);
+      reset({
+        nom: teacher?.nom ?? '',
+        tel: teacher?.tel ?? '',
+        email: teacher?.email ?? '',
+        statut: (teacher?.statut ?? 'actif') as TeacherForm['statut'],
+      });
     }
-  }, [open, teacher, isNew]);
+  }, [open, teacher, isNew, reset]);
 
   function toggleSubject(ids: string[], setIds: (ids: string[]) => void, subjectId: string) {
     setIds(ids.includes(subjectId) ? ids.filter((id) => id !== subjectId) : [...ids, subjectId]);
@@ -116,7 +138,7 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
         setSubjectIdsAttache([]);
         setPhase('trouve');
       } else {
-        setTel(searchTel.trim());
+        reset((prev) => ({ ...prev, tel: searchTel.trim() }));
         setPhase('formulaire');
       }
     },
@@ -131,8 +153,8 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
   });
 
   const createMutation = useMutation({
-    mutationFn: () =>
-      teachers.create({ nom: nom.trim(), subjectIds, tel: tel.trim() || '—', email: email.trim() || '—' }),
+    mutationFn: (data: TeacherForm) =>
+      teachers.create({ nom: data.nom.trim(), subjectIds, tel: data.tel.trim() || '—', email: data.email.trim() || '—' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['teachers'] });
       onClose();
@@ -140,13 +162,13 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
   });
 
   const updateMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (data: TeacherForm) =>
       teachers.update(teacher!.id, {
-        nom: nom.trim(),
+        nom: data.nom.trim(),
         subjectIds,
-        tel: tel.trim() || '—',
-        email: email.trim() || '—',
-        statut,
+        tel: data.tel.trim() || '—',
+        email: data.email.trim() || '—',
+        statut: data.statut as StaffStatus,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['teachers'] });
@@ -166,16 +188,12 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
     lookupMutation.mutate();
   }
 
-  function onSubmit() {
-    if (!nom.trim()) {
-      setError('Le nom est obligatoire.');
-      return;
-    }
-    if (isNew) createMutation.mutate();
-    else updateMutation.mutate();
+  function onSubmit(data: TeacherForm) {
+    if (isNew) createMutation.mutate(data);
+    else updateMutation.mutate(data);
   }
 
-  const title = isNew ? (phase === 'formulaire' ? 'Nouvel enseignant' : 'Rechercher un enseignant') : 'Modifier l’enseignant';
+  const title = isNew ? (phase === 'formulaire' ? 'Nouvel enseignant' : 'Rechercher un enseignant') : 'Modifier l\'enseignant';
 
   const footer =
     phase === 'recherche' ? (
@@ -198,7 +216,7 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
         <Button variant="secondary" onClick={onClose}>
           Annuler
         </Button>
-        <Button variant="primary" onClick={onSubmit} loading={pending}>
+        <Button variant="primary" onClick={handleSubmit(onSubmit)} loading={pending}>
           {isNew ? 'Créer' : 'Enregistrer'}
         </Button>
       </>
@@ -209,8 +227,8 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
       {phase === 'recherche' ? (
         <>
           <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: -4, marginBottom: 10 }}>
-            Recherchez d’abord par téléphone — si la personne existe déjà (même dans une autre école), on vous
-            proposera de la rattacher plutôt que d’en créer un doublon.
+            Recherchez d'abord par téléphone — si la personne existe déjà (même dans une autre école), on vous
+            proposera de la rattacher plutôt que d'en créer un doublon.
           </p>
           <Field label="Téléphone" required>
             <Input value={searchTel} onChange={(e) => setSearchTel(e.target.value)} placeholder="Ex. 77 520 00 01" />
@@ -254,9 +272,9 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
           )}
         </>
       ) : (
-        <>
-          <Field label="Nom complet" required>
-            <Input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. M. Ousmane Diop" />
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <Field label="Nom complet" required error={errors.nom?.message}>
+            <Input {...register('nom')} placeholder="Ex. M. Ousmane Diop" aria-invalid={!!errors.nom} />
           </Field>
           <Field label="Matière(s)">
             <SubjectCheckboxList
@@ -266,28 +284,28 @@ export function TeacherFormSheet({ open, onClose, teacher }: TeacherFormSheetPro
             />
           </Field>
           <Field label="Téléphone">
-            <Input value={tel} onChange={(e) => setTel(e.target.value)} />
+            <Input {...register('tel')} />
           </Field>
           <Field label="E-mail">
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input type="email" {...register('email')} />
           </Field>
           {!isNew ? (
             <Field label="Statut">
-              <Select id="t-statut" value={statut} onChange={(e) => setStatut(e.target.value as StaffStatus)}>
+              <Select {...register('statut')}>
                 <option value="actif">Actif</option>
                 <option value="suspendu">Suspendu</option>
                 <option value="transfere">Transféré</option>
-                <option value="en_attente">En attente d’activation</option>
+                <option value="en_attente">En attente d'activation</option>
               </Select>
             </Field>
           ) : null}
           {isNew ? (
             <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', marginTop: -4 }}>
-              Les classes et la rémunération se gèrent depuis la fiche de l’enseignant une fois créé.
+              Les classes et la rémunération se gèrent depuis la fiche de l'enseignant une fois créé.
             </p>
           ) : null}
-          {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{error}</p> : null}
-        </>
+          {errors.root ? <p style={{ color: 'var(--color-danger)', fontSize: 13 }}>{errors.root.message}</p> : null}
+        </form>
       )}
     </Sheet>
   );
