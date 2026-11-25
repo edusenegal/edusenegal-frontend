@@ -20,6 +20,9 @@ import type {
   AcademicPeriodType,
   AcademicYear,
   AcademicYearConfig,
+  CloseRolloverInput,
+  RolloverPreview,
+  RolloverReport,
   BilanAnnuel,
   ClassAttendanceRate,
   SchoolAttendanceOverview,
@@ -136,6 +139,23 @@ export interface OpenAcademicYearInput {
   paymentConfig: Omit<PaymentConfig, 'id' | 'updatedAt'>;
 }
 
+export interface CreateAcademicYearInput {
+  label: string;
+  dateDebut: string; // dd/mm/yyyy
+  dateFin: string; // dd/mm/yyyy
+  /** Année source dont la config sera copiée (clôture → N+1). */
+  previousYearId?: string;
+  semesterCount?: number;
+}
+
+export interface CopyYearConfigInput {
+  sourceYearId: string;
+  targetYearId: string;
+  copyPeriodConfig?: boolean;
+  copySubjects?: boolean;
+  copyPaymentConfig?: boolean;
+}
+
 export interface SchoolPort {
   getSchool(): Promise<School>;
   updateBranding(patch: Partial<Pick<School, 'logoUrl' | 'primaryColor' | 'secondaryColor'>>): Promise<School>;
@@ -182,6 +202,37 @@ export interface SchoolPort {
   openAcademicYear(input: OpenAcademicYearInput): Promise<AcademicYear>;
   /** Clôture explicite — backend : `POST /year-opening/years/{yearId}/close`. */
   closeAcademicYear(yearId: string): Promise<AcademicYear>;
+  /**
+   * Crée une nouvelle année scolaire (statut DRAFT) — `POST /year-opening/years`.
+   * `previousYearId` lie la future copie de configuration (clôture → N+1).
+   */
+  createAcademicYear(input: CreateAcademicYearInput): Promise<AcademicYear>;
+  /**
+   * Copie la configuration d'une année source vers une année cible
+   * (périodes + pondérations + moyenne de passage, matières, config paiement) —
+   * `POST /year-opening/copy-config`. La cible passe DRAFT → CONFIGURING.
+   */
+  copyYearConfig(input: CopyYearConfigInput): Promise<AcademicYear>;
+  /**
+   * Ouvre une année déjà créée/configurée — `POST /year-opening/open`.
+   * Le backend ferme automatiquement toute autre année encore OPEN.
+   */
+  openExistingYear(yearId: string): Promise<AcademicYear>;
+  /** Démarre la clôture (OPEN → CLOSING) — `POST /year-opening/years/{yearId}/close`. */
+  initiateClosing(yearId: string): Promise<AcademicYear>;
+  /** Finalise la clôture (CLOSING → CLOSED) — `POST /year-opening/years/{yearId}/finalize-closing`. */
+  finalizeClosing(yearId: string): Promise<AcademicYear>;
+  /**
+   * Aperçu chiffré de la clôture-bascule, sans mutation — pour le popup de
+   * confirmation. `GET /year-opening/years/{yearId}/rollover-preview?schoolId=`.
+   */
+  previewRollover(yearId: string): Promise<RolloverPreview>;
+  /**
+   * Clôture l'année N et ouvre N+1 (configs copiées, classes recréées,
+   * promotion appliquée) en une seule action.
+   * `POST /year-opening/years/{yearId}/close-and-rollover`.
+   */
+  closeAndRollover(yearId: string, input: CloseRolloverInput): Promise<RolloverReport>;
 }
 
 export interface DashboardPort {

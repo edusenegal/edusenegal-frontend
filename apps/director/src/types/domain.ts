@@ -33,6 +33,56 @@ export interface AcademicYear {
   dateFin: string;
 }
 
+/** Aperçu chiffré de la clôture-bascule (popup de confirmation). */
+export interface RolloverPreview {
+  ready: boolean;
+  readinessMessage: string | null;
+  classesToRecreate: number;
+  promotedCount: number;
+  retainedCount: number;
+  graduatedCount: number;
+  excludedCount: number;
+  atRisk: { studentId: string; classId: string; annualAverage: number }[];
+}
+
+/** Résultat d'une clôture-bascule exécutée. */
+export interface RolloverReport {
+  newYearId: string;
+  newYearLabel: string;
+  closedYearId: string;
+  classesCreated: number;
+  promotedCount: number;
+  retainedCount: number;
+  graduatedCount: number;
+  unplacedCount: number;
+  unplaced: {
+    studentId: string;
+    fromClassId: string;
+    fromClassName: string;
+    fromLevel: string;
+    fromSeries: string | null;
+    fromTag: string | null;
+    nextLevel: string | null;
+    reason: string;
+    decision: string;
+  }[];
+}
+
+/** Entrée de la clôture-bascule (une seule action directeur). */
+export interface CloseRolloverInput {
+  newYearLabel: string;
+  newYearStartDate: string; // dd/mm/yyyy
+  newYearEndDate: string;   // dd/mm/yyyy
+  semesterCount?: number;
+  copyPeriodConfig?: boolean;
+  copySubjects?: boolean;
+  /** Résolu par la couche API (nom du directeur authentifié) si absent. */
+  directorSignature?: string;
+  exceptionalPromotions: { studentId: string; classId: string; note?: string }[];
+  force?: boolean;
+  closureReason?: string;
+}
+
 export type ClassLevel = 'Seconde' | 'Première' | 'Terminale';
 
 export interface ClassGroup {

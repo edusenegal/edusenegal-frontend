@@ -715,6 +715,91 @@ export interface AcademicYearDto {
 }
 
 /**
+ * year-opening-service — `AcademicYearResponse`. Statut à 6 états (distinct de
+ * l'`AcademicYearDto` historique de school-service). Dates ISO `yyyy-mm-dd`.
+ */
+export interface YearOpeningYearDto {
+  id: string;
+  schoolId: string;
+  label: string;
+  startDate: string; // yyyy-mm-dd
+  endDate: string; // yyyy-mm-dd
+  status: 'DRAFT' | 'CONFIGURING' | 'READY' | 'OPEN' | 'CLOSING' | 'CLOSED';
+  previousYearId?: string | null;
+}
+
+export interface CreateAcademicYearRequestDto {
+  schoolId: string;
+  label: string;
+  startDate: string; // yyyy-mm-dd
+  endDate: string; // yyyy-mm-dd
+  previousYearId?: string;
+  semesterCount: number;
+}
+
+export interface CopyYearConfigRequestDto {
+  schoolId: string;
+  sourceYearId: string;
+  targetYearId: string;
+  copyPeriodConfig: boolean;
+  copySubjects: boolean;
+  copyPaymentConfig: boolean;
+  copyEnrollment: boolean;
+}
+
+export interface OpenYearRequestDto {
+  schoolId: string;
+  academicYearId: string;
+}
+
+export interface RolloverPreviewDto {
+  ready: boolean;
+  readinessMessage?: string | null;
+  classesToRecreate: number;
+  promotedCount: number;
+  retainedCount: number;
+  graduatedCount: number;
+  excludedCount: number;
+  atRisk?: { studentId: string; classId: string; annualAverage: number }[];
+}
+
+export interface RolloverReportDto {
+  newYearId: string;
+  newYearLabel: string;
+  closedYearId: string;
+  classesCreated: number;
+  promotedCount: number;
+  retainedCount: number;
+  graduatedCount: number;
+  unplacedCount: number;
+  unplaced?: {
+    studentId: string;
+    fromClassId: string;
+    fromClassName: string;
+    fromLevel: string;
+    fromSeries: string | null;
+    fromTag: string | null;
+    nextLevel: string | null;
+    reason: string;
+    decision: string;
+  }[];
+}
+
+export interface CloseAndRolloverRequestDto {
+  schoolId: string;
+  newYearLabel: string;
+  newYearStartDate: string; // yyyy-mm-dd
+  newYearEndDate: string;   // yyyy-mm-dd
+  semesterCount: number;
+  copyPeriodConfig: boolean;
+  copySubjects: boolean;
+  directorSignature: string;
+  exceptionalPromotions: { studentId: string; classId: string; note?: string }[];
+  force: boolean;
+  closureReason?: string;
+}
+
+/**
  * GET /api/v1/classes/{classId}, GET /api/v1/classes/school/{schoolId}/year/{yearId}
  * `teacherIds` mêle professeur principal + itinérants (F-PED-3) — pas de
  * champ séparé, contrairement à `ClassResponseDto`.

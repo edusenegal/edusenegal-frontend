@@ -352,6 +352,92 @@ export function createMockServices(): Services {
         found.statut = 'cloturee';
         return respond(found, 400);
       },
+      async createAcademicYear(input) {
+        const year = {
+          id: `ay-${Date.now()}`,
+          label: input.label,
+          statut: 'planifiee' as const,
+          dateDebut: input.dateDebut,
+          dateFin: input.dateFin,
+        };
+        state.academicYears.unshift(year);
+        return respond(year, 300);
+      },
+      async copyYearConfig(input) {
+        const target = state.academicYears.find((y) => y.id === input.targetYearId);
+        if (!target) notFound('Année scolaire');
+        return respond(target, 300);
+      },
+      async openExistingYear(yearId) {
+        const found = state.academicYears.find((y) => y.id === yearId);
+        if (!found) notFound('Année scolaire');
+        for (const y of state.academicYears) if (y.statut === 'ouverte') y.statut = 'cloturee';
+        found.statut = 'ouverte';
+        return respond(found, 300);
+      },
+      async initiateClosing(yearId) {
+        const found = state.academicYears.find((y) => y.id === yearId);
+        if (!found) notFound('Année scolaire');
+        return respond(found, 200);
+      },
+      async finalizeClosing(yearId) {
+        const found = state.academicYears.find((y) => y.id === yearId);
+        if (!found) notFound('Année scolaire');
+        found.statut = 'cloturee';
+        return respond(found, 200);
+      },
+      async previewRollover(yearId) {
+        const found = state.academicYears.find((y) => y.id === yearId);
+        if (!found) notFound('Année scolaire');
+        const atRiskStudents = state.students.slice(0, Math.min(3, state.students.length));
+        const retained = atRiskStudents.length;
+        return respond(
+          {
+            ready: true,
+            readinessMessage: null,
+            classesToRecreate: state.classes.length,
+            promotedCount: Math.max(0, state.students.length - retained),
+            retainedCount: retained,
+            graduatedCount: 0,
+            excludedCount: 0,
+            atRisk: atRiskStudents.map((s) => ({
+              studentId: s.id,
+              classId: s.classeId ?? state.classes[0]?.id ?? '',
+              annualAverage: 8.5,
+            })),
+          },
+          450,
+        );
+      },
+      async closeAndRollover(yearId, input) {
+        const found = state.academicYears.find((y) => y.id === yearId);
+        if (!found) notFound('Année scolaire');
+        const exceptional = new Set(input.exceptionalPromotions.map((e) => e.studentId));
+        for (const y of state.academicYears) if (y.statut === 'ouverte') y.statut = 'cloturee';
+        const newYear = {
+          id: `ay-${Date.now()}`,
+          label: input.newYearLabel,
+          statut: 'ouverte' as const,
+          dateDebut: input.newYearStartDate,
+          dateFin: input.newYearEndDate,
+        };
+        state.academicYears.unshift(newYear);
+        const retained = Math.max(0, Math.min(3, state.students.length) - exceptional.size);
+        return respond(
+          {
+            newYearId: newYear.id,
+            newYearLabel: newYear.label,
+            closedYearId: yearId,
+            classesCreated: state.classes.length,
+            promotedCount: Math.max(0, state.students.length - retained),
+            retainedCount: retained,
+            graduatedCount: 0,
+            unplacedCount: 0,
+            unplaced: [],
+          },
+          900,
+        );
+      },
     },
 
     dashboard: {
