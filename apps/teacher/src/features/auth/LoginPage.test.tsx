@@ -33,8 +33,8 @@ describe('LoginPage', () => {
     });
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText(/identifiant/i), '77 520 00 01');
-    await user.type(screen.getByLabelText(/mot de passe/i), 'motdepasse');
+    await user.type(screen.getByLabelText(/identifiant/i, { selector: 'input' }), '77 520 00 01');
+    await user.type(screen.getByLabelText(/mot de passe/i, { selector: 'input' }), 'motdepasse');
     await user.click(screen.getByRole('button', { name: /se connecter/i }));
 
     await waitFor(() => expect(screen.getByText('Identifiant ou mot de passe incorrect.')).toBeInTheDocument());
@@ -47,8 +47,8 @@ describe('LoginPage', () => {
     });
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText(/identifiant/i), '77 520 00 01');
-    await user.type(screen.getByLabelText(/mot de passe/i), 'motdepasse');
+    await user.type(screen.getByLabelText(/identifiant/i, { selector: 'input' }), '77 520 00 01');
+    await user.type(screen.getByLabelText(/mot de passe/i, { selector: 'input' }), 'motdepasse');
     await user.click(screen.getByRole('button', { name: /se connecter/i }));
 
     await waitFor(() => expect(login).toHaveBeenCalledWith('77 520 00 01', 'motdepasse', true));
