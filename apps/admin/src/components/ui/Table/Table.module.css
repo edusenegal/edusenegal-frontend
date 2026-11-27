@@ -1,0 +1,104 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  text-align: left;
+  padding: 10px var(--space-md);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* L'en-tête suit l'alignement de sa colonne : `.table th` (plus spécifique)
+   forçait « left » et décalait les titres des colonnes numériques. */
+.table th.right,
+.table td.right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background: var(--color-surface-muted);
+}
+
+/* ── Mobile : la table devient des cartes (plus de scroll horizontal) ── */
+@media (max-width: 640px) {
+  .wrap {
+    overflow-x: visible;
+  }
+  .table thead {
+    display: none;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .table tr {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    background: var(--color-surface, #fff);
+  }
+  .table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    gap: 4px 14px;
+    padding: 6px 0;
+    border-bottom: none;
+    text-align: right;
+  }
+  .table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+    text-align: left;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .right,
+  .table td.right {
+    text-align: right;
+  }
+}

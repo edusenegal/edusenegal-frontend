@@ -58,3 +58,4 @@ pnpm-debug.log*
 *.tmp
 *.bakapps/mobile/
 apps/mobile/
+apps/admin/node_modules

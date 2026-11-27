@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7c3aed" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>SenÉtude — Administration</title>
+    <meta name="description" content="Espace direction SénÉtude : classes, personnel, finances, documents et communication." />
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" />
+    <script>
+      // Applique le thème choisi AVANT le premier rendu (évite le flash).
+      try {
+        var __t = localStorage.getItem('edusenegal-theme');
+        if (__t === 'dark' || __t === 'light') document.documentElement.setAttribute('data-theme', __t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
