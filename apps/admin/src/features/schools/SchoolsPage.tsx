@@ -57,6 +57,7 @@ export default function SchoolsPage() {
     { key: 'type', header: 'Type', render: (s) => (s.type ? TYPE_LABEL[s.type] ?? s.type : '—') },
     { key: 'plan', header: 'Formule', render: (s) => (s.plan ? <Badge tone="info">{s.plan}</Badge> : '—') },
     { key: 'users', header: 'Utilisateurs', align: 'right', render: (s) => s.userCount ?? '—' },
+    { key: 'impayes', header: 'Impayés SenÉtude', align: 'right', render: (s) => (s.unpaidCount ? <Badge tone="danger">{s.unpaidCount}</Badge> : <Badge tone="success">0</Badge>) },
     { key: 'cree', header: 'Inscrit le', render: (s) => s.createdAt ?? '—' },
     { key: 'etat', header: 'État', render: (s) => <Badge tone={s.active ? 'success' : 'warning'}>{s.active ? 'Active' : 'Suspendue'}</Badge> },
     { key: 'action', header: '', align: 'right', render: (s) => <Button variant="ghost" size="sm" onClick={() => navigate(`/ecoles/${s.id}`)}>Gérer →</Button> },

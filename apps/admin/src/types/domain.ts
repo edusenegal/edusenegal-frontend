@@ -144,6 +144,7 @@ export interface SchoolTenant {
   userCount?: number;
   studentCount?: number;
   createdAt?: string; // dd/mm/yyyy
+  unpaidCount?: number; // élèves non à jour d'abonnement SenÉtude
 }
 
 export type SubscriptionStatus = 'ACTIVE' | 'SUSPENDED' | 'CANCELLED';
@@ -353,4 +354,27 @@ export interface PlatformSettings {
   gatingMonths: number; // mois d'impayé avant gel de l'élève
   security: { twoFactor: boolean; sessionTimeoutMin: number; passwordMinLength: number };
   integrations: { key: string; label: string; enabled: boolean; detail: string }[];
+}
+
+// ── Recouvrement des abonnements élèves SenÉtude (prototype) ─────
+export interface SchoolCollection {
+  schoolId: string;
+  expectedFcfa: number;   // attendu = effectif × tarif/élève/an
+  collectedFcfa: number;  // déjà encaissé
+  remainingFcfa: number;  // reste à encaisser
+  rate: number;           // taux de recouvrement (%)
+  paidCount: number;
+  unpaidCount: number;
+  frozenCount: number;    // élèves gelés (impayé ≥ seuil de mois)
+}
+
+export interface UnpaidStudent {
+  id: string;
+  name: string;
+  className: string;
+  level: 'lycee' | 'college' | 'primaire';
+  dueFcfa: number;
+  monthsOverdue: number;
+  frozen: boolean;        // true = en lecture seule (appel/notes bloqués)
+  lastAlertAt: string | null;
 }

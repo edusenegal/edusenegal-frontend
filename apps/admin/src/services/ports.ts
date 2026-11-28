@@ -25,6 +25,8 @@ import type {
   AuditEvent,
   PlatformNotification,
   PlatformSettings,
+  SchoolCollection,
+  UnpaidStudent,
   Work,
   WorkType,
 } from '@/types/domain';
@@ -146,6 +148,15 @@ export interface PlatformSettingsPort {
   update(patch: Partial<PlatformSettings>): Promise<PlatformSettings>;
 }
 
+export interface StudentBillingPort {
+  /** Recouvrement des abonnements élèves d'une école. */
+  getSchoolCollection(schoolId: string): Promise<SchoolCollection>;
+  /** Liste des élèves non à jour de leur abonnement SenÉtude. */
+  listUnpaid(schoolId: string): Promise<UnpaidStudent[]>;
+  /** Lance une alerte/relance aux élèves (parents) indiqués ; renvoie le nombre envoyé. */
+  sendAlert(schoolId: string, studentIds: string[]): Promise<number>;
+}
+
 export interface Services {
   auth: AuthPort;
   schools: AdminSchoolsPort;
@@ -157,6 +168,7 @@ export interface Services {
   audit: AuditPort;
   platformNotifications: PlatformNotificationsPort;
   platformSettings: PlatformSettingsPort;
+  studentBilling: StudentBillingPort;
   school: SchoolPort;
   library: LibraryPort;
 }

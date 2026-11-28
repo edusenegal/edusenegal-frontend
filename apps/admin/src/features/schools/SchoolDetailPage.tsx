@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Badge, Button, Card, CardHeader, Field, Input, Select, Sheet, StateView, useConfirm } from '@/components/ui';
+import { Badge, Button, Card, CardHeader, Field, Input, Select, Sheet, StatTile, StateView, Table, useConfirm, type Column } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
 import { toast } from '@/services/toast';
-import type { Pack } from '@/types/domain';
+import type { Pack, UnpaidStudent } from '@/types/domain';
 
 const STATUS_TONE = { ACTIVE: 'success', SUSPENDED: 'warning', CANCELLED: 'danger' } as const;
 const STATUS_LABEL = { ACTIVE: 'Actif', SUSPENDED: 'Suspendu', CANCELLED: 'Résilié' } as const;
@@ -46,7 +46,7 @@ export default function SchoolDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const confirm = useConfirm();
-  const { schools, catalog } = useServices();
+  const { schools, catalog, studentBilling } = useServices();
 
   const schoolsQuery = useQuery({ queryKey: ['admin-schools'], queryFn: () => schools.list() });
   const school = schoolsQuery.data?.find((s) => s.id === schoolId);
@@ -81,6 +81,46 @@ export default function SchoolDetailPage() {
     onSuccess: () => { invalidate(); setEditOpen(false); toast.success('Établissement mis à jour.'); },
     onError: () => toast.error('Mise à jour impossible.'),
   });
+
+  // ── Recouvrement des abonnements élèves SenÉtude ────────────────
+  const collectionQuery = useQuery({ queryKey: ['school-collection', schoolId], queryFn: () => studentBilling.getSchoolCollection(schoolId!), enabled: Boolean(schoolId) });
+  const unpaidQuery = useQuery({ queryKey: ['school-unpaid', schoolId], queryFn: () => studentBilling.listUnpaid(schoolId!), enabled: Boolean(schoolId) });
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const alert = useMutation({
+    mutationFn: (ids: string[]) => studentBilling.sendAlert(schoolId!, ids),
+    onSuccess: (n) => {
+      setSelected(new Set());
+      queryClient.invalidateQueries({ queryKey: ['school-unpaid', schoolId] });
+      toast.success(`Alerte envoyée à ${n} famille(s).`);
+    },
+    onError: () => toast.error('Envoi des alertes impossible.'),
+  });
+  const money = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
+  function toggleSel(id: string) {
+    setSelected((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  }
+  const unpaidCols: Column<UnpaidStudent>[] = [
+    {
+      key: 'sel',
+      header: '',
+      render: (u) => <input type="checkbox" aria-label={`Sélectionner ${u.name}`} checked={selected.has(u.id)} onChange={() => toggleSel(u.id)} />,
+    },
+    { key: 'nom', header: 'Élève', render: (u) => <div><strong>{u.name}</strong><div className="text-sm text-muted">{u.className}</div></div> },
+    { key: 'du', header: 'Montant dû', align: 'right', render: (u) => money(u.dueFcfa) },
+    { key: 'retard', header: 'Retard', align: 'right', render: (u) => `${u.monthsOverdue} mois` },
+    { key: 'etat', header: 'État', render: (u) => (u.frozen ? <Badge tone="danger">Gelé</Badge> : <Badge tone="warning">Impayé</Badge>) },
+    { key: 'alerte', header: 'Dernière alerte', render: (u) => u.lastAlertAt ?? '—' },
+    {
+      key: 'action',
+      header: '',
+      align: 'right',
+      render: (u) => (
+        <Button variant="ghost" size="sm" loading={alert.isPending && alert.variables?.length === 1 && alert.variables[0] === u.id} onClick={() => alert.mutate([u.id])}>
+          Alerter
+        </Button>
+      ),
+    },
+  ];
 
   const currentPack = packsQuery.data?.find((p) => p.code === packCode);
 
@@ -147,6 +187,48 @@ export default function SchoolDetailPage() {
                 </Button>
               </div>
               {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, padding: '0 24px 12px', margin: 0 }}>{error}</p> : null}
+            </Card>
+
+            <Card style={{ marginBottom: 16 }}>
+              <CardHeader
+                title="Abonnements élèves SenÉtude"
+                action={
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={(unpaidQuery.data?.length ?? 0) === 0}
+                    loading={alert.isPending && (alert.variables?.length ?? 0) !== 1}
+                    onClick={() => {
+                      const ids = selected.size > 0 ? [...selected] : (unpaidQuery.data ?? []).map((u) => u.id);
+                      if (ids.length) alert.mutate(ids);
+                    }}
+                  >
+                    {selected.size > 0 ? `Alerter la sélection (${selected.size})` : 'Alerter tous les impayés'}
+                  </Button>
+                }
+              />
+              <StateView loading={collectionQuery.isLoading} error={collectionQuery.error}>
+                {collectionQuery.data ? (
+                  <div style={{ display: 'flex', gap: 12, padding: '12px 24px', flexWrap: 'wrap' }}>
+                    <StatTile label="Encaissé" value={money(collectionQuery.data.collectedFcfa)} tone="success" />
+                    <StatTile label="Reste à encaisser" value={money(collectionQuery.data.remainingFcfa)} tone="warning" />
+                    <StatTile label="Taux de recouvrement" value={`${collectionQuery.data.rate} %`} />
+                    <StatTile label="À jour" value={String(collectionQuery.data.paidCount)} />
+                    <StatTile label="Non à jour" value={String(collectionQuery.data.unpaidCount)} tone="danger" />
+                    <StatTile label="Gelés (≥ seuil)" value={String(collectionQuery.data.frozenCount)} tone="danger" />
+                  </div>
+                ) : null}
+              </StateView>
+              <div style={{ padding: '0 8px 8px' }}>
+                <StateView
+                  loading={unpaidQuery.isLoading}
+                  error={unpaidQuery.error}
+                  empty={unpaidQuery.data?.length === 0}
+                  emptyLabel="Tous les élèves sont à jour de leur abonnement. 🎉"
+                >
+                  <Table columns={unpaidCols} rows={unpaidQuery.data ?? []} rowKey={(u) => u.id} />
+                </StateView>
+              </div>
             </Card>
 
             {currentPack ? <PackCard pack={currentPack} /> : null}

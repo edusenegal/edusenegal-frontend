@@ -14,6 +14,7 @@ import type {
   PlatformNotificationsPort,
   PlatformSettingsPort,
   PlatformUsersPort,
+  StudentBillingPort,
   SubscriptionsPort,
 } from '@/services/ports';
 import type {
@@ -25,6 +26,8 @@ import type {
   PlatformUser,
   SubscriptionRow,
   Transaction,
+  SchoolCollection,
+  UnpaidStudent,
 } from '@/types/domain';
 
 const d = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -47,6 +50,7 @@ export interface AdminProtoServices {
   audit: AuditPort;
   platformNotifications: PlatformNotificationsPort;
   platformSettings: PlatformSettingsPort;
+  studentBilling: StudentBillingPort;
 }
 
 export function createAdminProto(): AdminProtoServices {
@@ -123,6 +127,44 @@ export function createAdminProto(): AdminProtoServices {
       { key: 'sms', label: 'Passerelle SMS', enabled: false, detail: 'Notifications SMS aux parents' },
     ],
   };
+
+  // ── Recouvrement des abonnements élèves SenÉtude ──────────────────
+  const PRICE: Record<'lycee' | 'college' | 'primaire', number> = { lycee: 7000, college: 5000, primaire: 3000 };
+  const GATING_MONTHS = 6;
+  interface SchoolBill { level: 'lycee' | 'college' | 'primaire'; students: number; unpaid: { id: string; name: string; className: string; monthsOverdue: number }[] }
+  const billing: Record<string, SchoolBill> = {
+    'sch-1': { level: 'lycee', students: 420, unpaid: [
+      { id: 'e-101', name: 'Awa Diallo', className: 'Terminale S2', monthsOverdue: 7 },
+      { id: 'e-102', name: 'Mamadou Ndiaye', className: '1ère L', monthsOverdue: 3 },
+      { id: 'e-103', name: 'Khadija Fall', className: '2nde A', monthsOverdue: 2 },
+    ] },
+    'sch-2': { level: 'college', students: 180, unpaid: [
+      { id: 'e-201', name: 'Ousmane Sarr', className: '3ème B', monthsOverdue: 8 },
+      { id: 'e-202', name: 'Aïssatou Ba', className: '5ème A', monthsOverdue: 4 },
+    ] },
+    'sch-3': { level: 'primaire', students: 310, unpaid: [
+      { id: 'e-301', name: 'Ibrahima Gueye', className: 'CM2', monthsOverdue: 9 },
+      { id: 'e-302', name: 'Fatou Sow', className: 'CM1', monthsOverdue: 6 },
+      { id: 'e-303', name: 'Cheikh Diop', className: 'CE2', monthsOverdue: 6 },
+      { id: 'e-304', name: 'Mariama Kane', className: 'CE1', monthsOverdue: 2 },
+      { id: 'e-305', name: 'Pape Mbaye', className: 'CP', monthsOverdue: 1 },
+    ] },
+    'sch-4': { level: 'lycee', students: 510, unpaid: [
+      { id: 'e-401', name: 'Seynabou Thiam', className: 'Terminale L', monthsOverdue: 7 },
+      { id: 'e-402', name: 'Modou Faye', className: '1ère S1', monthsOverdue: 5 },
+      { id: 'e-403', name: 'Ramatoulaye Cissé', className: '2nde B', monthsOverdue: 3 },
+      { id: 'e-404', name: 'Abdou Camara', className: '2nde A', monthsOverdue: 1 },
+    ] },
+    'sch-5': { level: 'college', students: 240, unpaid: [
+      { id: 'e-501', name: 'Ndeye Seck', className: '4ème A', monthsOverdue: 2 },
+    ] },
+    'sch-6': { level: 'lycee', students: 100, unpaid: [
+      { id: 'e-601', name: 'Alioune Badara', className: 'Terminale S1', monthsOverdue: 8 },
+      { id: 'e-602', name: 'Bineta Diouf', className: '1ère S2', monthsOverdue: 6 },
+    ] },
+  };
+  const alertedAt: Record<string, string> = {};
+  const nowStr = () => new Date().toLocaleDateString('fr-FR');
 
   return {
     adminDashboard: {
@@ -221,6 +263,52 @@ export function createAdminProto(): AdminProtoServices {
     platformSettings: {
       async get() { await d(200); return { ...settings }; },
       async update(patch) { await d(300); settings = { ...settings, ...patch }; return { ...settings }; },
+    },
+
+    studentBilling: {
+      async getSchoolCollection(schoolId): Promise<SchoolCollection> {
+        await d(250);
+        const b = billing[schoolId];
+        const level = b?.level ?? 'lycee';
+        const students = b?.students ?? 0;
+        const price = PRICE[level];
+        const unpaid = b?.unpaid ?? [];
+        const expectedFcfa = students * price;
+        const remainingFcfa = unpaid.length * price;
+        const collectedFcfa = Math.max(0, expectedFcfa - remainingFcfa);
+        const rate = expectedFcfa > 0 ? Math.round((collectedFcfa / expectedFcfa) * 1000) / 10 : 100;
+        return {
+          schoolId,
+          expectedFcfa,
+          collectedFcfa,
+          remainingFcfa,
+          rate,
+          paidCount: Math.max(0, students - unpaid.length),
+          unpaidCount: unpaid.length,
+          frozenCount: unpaid.filter((u) => u.monthsOverdue >= GATING_MONTHS).length,
+        };
+      },
+      async listUnpaid(schoolId): Promise<UnpaidStudent[]> {
+        await d(250);
+        const b = billing[schoolId];
+        if (!b) return [];
+        const price = PRICE[b.level];
+        return b.unpaid.map((u) => ({
+          id: u.id,
+          name: u.name,
+          className: u.className,
+          level: b.level,
+          dueFcfa: price,
+          monthsOverdue: u.monthsOverdue,
+          frozen: u.monthsOverdue >= GATING_MONTHS,
+          lastAlertAt: alertedAt[u.id] ?? null,
+        }));
+      },
+      async sendAlert(_schoolId, studentIds): Promise<number> {
+        await d(350);
+        for (const id of studentIds) alertedAt[id] = nowStr();
+        return studentIds.length;
+      },
     },
   };
 }
