@@ -14,6 +14,17 @@ import type {
   Feature,
   CreatePackInput,
   CreateFeatureInput,
+  CreateSchoolTenantInput,
+  AdminOverview,
+  PlatformUser,
+  PlatformRole,
+  InviteUserInput,
+  SubscriptionRow,
+  Transaction,
+  Invoice,
+  AuditEvent,
+  PlatformNotification,
+  PlatformSettings,
   Work,
   WorkType,
 } from '@/types/domain';
@@ -80,6 +91,12 @@ export interface AdminSchoolsPort {
   getSubscription(schoolId: string): Promise<Subscription | null>;
   /** Assigne un pack à une école — `PUT /admin/schools/{id}/subscription`. */
   assignPack(schoolId: string, packCode: string): Promise<Subscription>;
+  /** Crée une école (prototype). */
+  create(input: CreateSchoolTenantInput): Promise<SchoolTenant>;
+  /** Met à jour les infos d'une école (prototype). */
+  update(schoolId: string, patch: Partial<CreateSchoolTenantInput>): Promise<SchoolTenant>;
+  /** Suspend / réactive une école (prototype). */
+  setActive(schoolId: string, active: boolean): Promise<SchoolTenant>;
 }
 
 export interface CatalogPort {
@@ -91,10 +108,55 @@ export interface CatalogPort {
   createFeature(input: CreateFeatureInput): Promise<Feature>;
 }
 
+export interface AdminDashboardPort {
+  getOverview(): Promise<AdminOverview>;
+}
+
+export interface PlatformUsersPort {
+  list(): Promise<PlatformUser[]>;
+  listRoles(): Promise<PlatformRole[]>;
+  invite(input: InviteUserInput): Promise<PlatformUser>;
+  setStatus(userId: string, status: PlatformUser['status']): Promise<PlatformUser>;
+}
+
+export interface SubscriptionsPort {
+  listAll(): Promise<SubscriptionRow[]>;
+  changePlan(subscriptionId: string, planCode: string): Promise<SubscriptionRow>;
+  renew(subscriptionId: string): Promise<SubscriptionRow>;
+  cancel(subscriptionId: string): Promise<SubscriptionRow>;
+}
+
+export interface BillingPort {
+  listTransactions(): Promise<Transaction[]>;
+  listInvoices(): Promise<Invoice[]>;
+}
+
+export interface AuditPort {
+  listEvents(): Promise<AuditEvent[]>;
+}
+
+export interface PlatformNotificationsPort {
+  list(): Promise<PlatformNotification[]>;
+  markRead(id: string): Promise<void>;
+  markAllRead(): Promise<void>;
+}
+
+export interface PlatformSettingsPort {
+  get(): Promise<PlatformSettings>;
+  update(patch: Partial<PlatformSettings>): Promise<PlatformSettings>;
+}
+
 export interface Services {
   auth: AuthPort;
   schools: AdminSchoolsPort;
   catalog: CatalogPort;
+  adminDashboard: AdminDashboardPort;
+  platformUsers: PlatformUsersPort;
+  subscriptions: SubscriptionsPort;
+  billing: BillingPort;
+  audit: AuditPort;
+  platformNotifications: PlatformNotificationsPort;
+  platformSettings: PlatformSettingsPort;
   school: SchoolPort;
   library: LibraryPort;
 }

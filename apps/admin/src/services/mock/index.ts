@@ -123,15 +123,20 @@ function createInitialState() {
   return { works, copies, loans, reservations, borrowers, policy };
 }
 
+import { createAdminProto } from '@/services/mock/admin-proto';
+
 export function createMockServices(): Services {
   const state = createInitialState();
 
   // ── Console d'administration (SUPER_ADMIN) : état en mémoire ──────
   const adminSchools: import('@/types/domain').SchoolTenant[] = [
-    { id: 'sch-1', name: 'Lycée Seydina Limamou Laye', indicatif: 'LSLL-DK', sigle: 'LSLL', region: 'Dakar', type: 'LYCEE', ownership: 'PUBLIC', city: 'Guédiawaye', phone: '33 834 00 00', email: 'contact@lsll.sn', directorId: 'dir-1', logoUrl: null, active: true },
-    { id: 'sch-2', name: 'Collège Sacré-Cœur', indicatif: 'CSC-DK', sigle: 'CSC', region: 'Dakar', type: 'COLLEGE', ownership: 'PRIVE', city: 'Dakar', phone: '33 889 00 00', email: 'info@sacrecoeur.sn', directorId: 'dir-2', logoUrl: null, active: true },
-    { id: 'sch-3', name: 'École primaire Keur Massar', indicatif: 'EPKM-DK', sigle: 'EPKM', region: 'Dakar', type: 'PRIMAIRE', ownership: 'PUBLIC', city: 'Keur Massar', phone: '33 870 00 00', email: null, directorId: null, logoUrl: null, active: false },
-  ];
+    { id: 'sch-1', name: 'Lycée Seydina Limamou Laye', indicatif: 'LSLL-DK', sigle: 'LSLL', region: 'Dakar', type: 'LYCEE', ownership: 'PUBLIC', city: 'Guédiawaye', phone: '33 834 00 00', email: 'contact@lsll.sn', directorId: 'dir-1', logoUrl: null, active: true, plan: 'STANDARD', userCount: 48, studentCount: 420, createdAt: '12/08/2024' },
+    { id: 'sch-2', name: 'Collège Sacré-Cœur', indicatif: 'CSC-DK', sigle: 'CSC', region: 'Dakar', type: 'COLLEGE', ownership: 'PRIVE', city: 'Dakar', phone: '33 889 00 00', email: 'info@sacrecoeur.sn', directorId: 'dir-2', logoUrl: null, active: true, plan: 'PREMIUM', userCount: 22, studentCount: 180, createdAt: '03/09/2023' },
+    { id: 'sch-3', name: 'École primaire Keur Massar', indicatif: 'EPKM-DK', sigle: 'EPKM', region: 'Dakar', type: 'PRIMAIRE', ownership: 'PUBLIC', city: 'Keur Massar', phone: '33 870 00 00', email: null, directorId: null, logoUrl: null, active: false, plan: 'ESSENTIEL', userCount: 9, studentCount: 310, createdAt: '21/09/2025' },
+    { id: 'sch-4', name: 'Lycée Blaise Diagne', indicatif: 'LBD-DK', sigle: 'LBD', region: 'Dakar', type: 'LYCEE', ownership: 'PUBLIC', city: 'Dakar', phone: '33 821 00 00', email: 'contact@lbd.sn', directorId: 'dir-4', logoUrl: null, active: true, plan: 'PREMIUM', userCount: 54, studentCount: 510, createdAt: '15/09/2026' },
+    { id: 'sch-5', name: 'Groupe scolaire Les Pédagogues', indicatif: 'GSP-TH', sigle: 'GSP', region: 'Thiès', type: 'COLLEGE', ownership: 'PRIVE', city: 'Thiès', phone: '33 951 00 00', email: 'contact@pedagogues.sn', directorId: 'dir-5', logoUrl: null, active: true, plan: 'STANDARD', userCount: 31, studentCount: 240, createdAt: '20/11/2026' },
+    { id: 'sch-6', name: 'Institut Sainte-Jeanne d’Arc', indicatif: 'ISJA-DK', sigle: 'ISJA', region: 'Dakar', type: 'LYCEE', ownership: 'PRIVE', city: 'Dakar', phone: '33 823 00 00', email: 'contact@isja.sn', directorId: 'dir-6', logoUrl: null, active: true, plan: 'STANDARD', userCount: 40, studentCount: 100, createdAt: '01/09/2022' },
+  ]
   const adminFeatures: import('@/types/domain').Feature[] = [
     { id: 'ft-1', code: 'MESSAGERIE_INTERNE', label: 'Messagerie interne', category: 'COMMUNICATION', description: 'Messagerie entre personnels, parents et élèves.', allowedRoles: ['DIRECTOR', 'TEACHER', 'PARENT'] },
     { id: 'ft-2', code: 'PAIEMENT_MOBILE', label: 'Paiement mobile (Wave/OM)', category: 'FINANCE', description: 'Encaissement de la scolarité via SenÉtude Pay.', allowedRoles: ['DIRECTOR', 'COMPTABLE', 'PARENT'] },
@@ -361,6 +366,47 @@ export function createMockServices(): Services {
         adminSubs.set(schoolId, sub);
         return respond(sub, 350);
       },
+      async create(input: import('@/types/domain').CreateSchoolTenantInput) {
+        const school: import('@/types/domain').SchoolTenant = {
+          id: `sch-${Date.now()}`,
+          name: input.name,
+          indicatif: (input.name.split(/\s+/).map((w) => w[0]).join('').toUpperCase().slice(0, 4)) + '-' + (input.region ?? 'SN').slice(0, 2).toUpperCase(),
+          sigle: null,
+          region: input.region ?? null,
+          type: input.type,
+          ownership: input.ownership,
+          city: input.city ?? null,
+          phone: input.phone ?? null,
+          email: input.email ?? null,
+          directorId: null,
+          logoUrl: null,
+          active: true,
+          plan: 'ESSENTIEL',
+          userCount: 0,
+          studentCount: 0,
+          createdAt: new Date().toLocaleDateString('fr-FR'),
+        };
+        adminSchools.unshift(school);
+        return respond(school, 400);
+      },
+      async update(schoolId: string, patch: Partial<import('@/types/domain').CreateSchoolTenantInput>) {
+        const s = adminSchools.find((x) => x.id === schoolId);
+        if (!s) notFound('École');
+        if (patch.name !== undefined) s.name = patch.name;
+        if (patch.type !== undefined) s.type = patch.type;
+        if (patch.ownership !== undefined) s.ownership = patch.ownership;
+        if (patch.region !== undefined) s.region = patch.region;
+        if (patch.city !== undefined) s.city = patch.city;
+        if (patch.phone !== undefined) s.phone = patch.phone;
+        if (patch.email !== undefined) s.email = patch.email;
+        return respond({ ...s }, 300);
+      },
+      async setActive(schoolId: string, active: boolean) {
+        const s = adminSchools.find((x) => x.id === schoolId);
+        if (!s) notFound('École');
+        s.active = active;
+        return respond({ ...s }, 300);
+      },
     },
     catalog: {
       async listPacks() {
@@ -413,6 +459,7 @@ export function createMockServices(): Services {
       },
     },
     library,
+    ...createAdminProto(),
   };
 }
 

@@ -139,6 +139,11 @@ export interface SchoolTenant {
   directorId: string | null;
   logoUrl: string | null;
   active: boolean;
+  // Champs enrichis (prototype registre)
+  plan?: string | null;
+  userCount?: number;
+  studentCount?: number;
+  createdAt?: string; // dd/mm/yyyy
 }
 
 export type SubscriptionStatus = 'ACTIVE' | 'SUSPENDED' | 'CANCELLED';
@@ -195,4 +200,157 @@ export interface CreateFeatureInput {
   category: string;
   description?: string;
   allowedRoles: string[];
+}
+
+// ───────────────────────────────────────────────────────────────
+// Prototype console d'administration — domaines additionnels
+// (données de démonstration ; voir services/mock/admin-proto.ts)
+// ───────────────────────────────────────────────────────────────
+
+/** Champs enrichis du tenant pour le registre (prototype). */
+export interface SchoolTenantExtra {
+  plan?: string | null; // code pack courant
+  userCount?: number;
+  studentCount?: number;
+  createdAt?: string; // dd/mm/yyyy
+}
+
+export interface CreateSchoolTenantInput {
+  name: string;
+  type: string;
+  ownership: string;
+  region?: string;
+  city?: string;
+  phone?: string;
+  email?: string;
+}
+
+export interface AdminKpis {
+  schoolsActive: number;
+  schoolsTotal: number;
+  students: number;
+  subscriptionsActive: number;
+  mrrFcfa: number;
+  paymentsPendingFcfa: number;
+  paymentsPendingCount: number;
+}
+
+export interface SeriesPoint {
+  label: string; // "Sept", "Oct"…
+  value: number;
+}
+
+export interface AdminAlert {
+  id: string;
+  level: 'info' | 'warning' | 'danger';
+  message: string;
+  to?: string; // route de l'élément concerné
+}
+
+export interface AdminOverview {
+  kpis: AdminKpis;
+  revenueSeries: SeriesPoint[];
+  enrollmentSeries: SeriesPoint[];
+  recentActivity: AuditEvent[];
+  alerts: AdminAlert[];
+}
+
+export type PlatformUserStatus = 'active' | 'invited' | 'suspended';
+
+export interface PlatformUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string; // code rôle
+  scope: string; // "Plateforme" ou nom d'école
+  status: PlatformUserStatus;
+  lastActive: string | null; // dd/mm/yyyy
+}
+
+export interface PlatformRole {
+  code: string;
+  label: string;
+  description: string;
+  permissions: string[];
+  userCount: number;
+}
+
+export interface InviteUserInput {
+  name: string;
+  email: string;
+  role: string;
+  scope: string;
+}
+
+export type SubscriptionRowStatus = 'ACTIVE' | 'SUSPENDED' | 'CANCELLED' | 'TRIAL';
+
+export interface SubscriptionRow {
+  id: string;
+  schoolId: string;
+  schoolName: string;
+  planCode: string;
+  planLabel: string;
+  status: SubscriptionRowStatus;
+  priceMonthly: number | null;
+  startedAt: string; // dd/mm/yyyy
+  renewsAt: string | null; // dd/mm/yyyy
+}
+
+export type TxStatus = 'reussi' | 'echoue' | 'en_attente';
+export type TxType = 'abonnement' | 'commission' | 'module';
+
+export interface Transaction {
+  id: string;
+  ref: string;
+  date: string; // dd/mm/yyyy
+  schoolName: string;
+  type: TxType;
+  method: string; // Wave, Orange Money, Virement…
+  amountFcfa: number;
+  status: TxStatus;
+}
+
+export type InvoiceStatus = 'payee' | 'impayee' | 'en_attente';
+
+export interface Invoice {
+  id: string;
+  number: string;
+  schoolName: string;
+  period: string; // "Oct. 2026"
+  amountFcfa: number;
+  status: InvoiceStatus;
+  issuedAt: string; // dd/mm/yyyy
+  lines: { label: string; amountFcfa: number }[];
+}
+
+export interface AuditEvent {
+  id: string;
+  at: string; // "28/11/2026 14:32"
+  actor: string;
+  action: string;
+  target: string;
+  schoolName: string | null;
+  detail: string;
+}
+
+export interface PlatformNotification {
+  id: string;
+  at: string;
+  level: 'info' | 'warning' | 'danger';
+  title: string;
+  message: string;
+  read: boolean;
+  to?: string;
+}
+
+export interface PlatformSettings {
+  orgName: string;
+  supportEmail: string;
+  currency: string;
+  commissionRate: number; // % sur transactions
+  locale: string;
+  pricePerStudent: { lycee: number; college: number; primaire: number };
+  gatingMonths: number; // mois d'impayé avant gel de l'élève
+  security: { twoFactor: boolean; sessionTimeoutMin: number; passwordMinLength: number };
+  integrations: { key: string; label: string; enabled: boolean; detail: string }[];
 }

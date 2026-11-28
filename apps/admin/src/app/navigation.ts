@@ -16,20 +16,41 @@ export interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Plateforme',
+    label: 'Pilotage',
+    items: [{ to: '/', label: 'Vue d’ensemble', icon: 'dashboard' }],
+  },
+  {
+    label: 'Clients',
     items: [
-      { to: '/', label: 'Écoles', icon: 'user-square' },
-      { to: '/catalogue', label: 'Abonnements & packs', icon: 'credit-card' },
+      { to: '/ecoles', label: 'Établissements', icon: 'building' },
+      { to: '/utilisateurs', label: 'Utilisateurs & rôles', icon: 'users' },
+    ],
+  },
+  {
+    label: 'Monétisation',
+    items: [
+      { to: '/abonnements', label: 'Abonnements', icon: 'credit-card' },
+      { to: '/catalogue', label: 'Offres & packs', icon: 'tag' },
+      { to: '/paiements', label: 'Paiements & facturation', icon: 'banknote' },
+    ],
+  },
+  {
+    label: 'Système',
+    items: [
+      { to: '/audit', label: 'Activité & audit', icon: 'list' },
+      { to: '/notifications', label: 'Notifications & incidents', icon: 'bell' },
+      { to: '/parametres', label: 'Paramètres', icon: 'settings' },
     ],
   },
 ];
 
 export function labelForPath(pathname: string): string {
-  for (const group of NAV_GROUPS) {
-    for (const item of group.items) {
-      if (item.to === pathname || (item.to !== '/' && pathname.startsWith(item.to))) {
-        return item.label;
-      }
+  // Ordre : on teste d'abord les chemins les plus longs pour éviter que '/'
+  // ne capture toutes les routes.
+  const items = NAV_GROUPS.flatMap((g) => g.items).sort((a, b) => b.to.length - a.to.length);
+  for (const item of items) {
+    if (item.to === pathname || (item.to !== '/' && pathname.startsWith(item.to))) {
+      return item.label;
     }
   }
   return 'Administration';

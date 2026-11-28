@@ -2,7 +2,7 @@ import { request } from '@/api/client';
 import { AppError } from '@/services/errors';
 import type { AdminSchoolDto, AssignPackRequestDto, SubscriptionDto } from '@/types/api';
 import type { AdminSchoolsPort } from '@/services/ports';
-import type { SchoolTenant, Subscription, SubscriptionStatus } from '@/types/domain';
+import type { CreateSchoolTenantInput, SchoolTenant, Subscription, SubscriptionStatus } from '@/types/domain';
 
 function toTenant(d: AdminSchoolDto): SchoolTenant {
   return {
@@ -61,6 +61,19 @@ export function createSchoolsApi(): AdminSchoolsPort {
         { method: 'PUT', body },
       );
       return toSubscription(d);
+    },
+
+    // Prototype : la création est multipart côté school-service, et il n'existe
+    // pas encore d'endpoint SUPER_ADMIN de mise à jour / suspension. Ces actions
+    // ne sont câblées que dans la branche mock.
+    async create(_input: CreateSchoolTenantInput): Promise<SchoolTenant> {
+      throw new AppError('validation', "Création d'école non disponible sur l'API réelle (prototype).", 501);
+    },
+    async update(_schoolId, _patch): Promise<SchoolTenant> {
+      throw new AppError('validation', 'Mise à jour non disponible sur l’API réelle (prototype).', 501);
+    },
+    async setActive(_schoolId, _active): Promise<SchoolTenant> {
+      throw new AppError('validation', 'Suspension/réactivation non disponible sur l’API réelle (prototype).', 501);
     },
   };
 }
