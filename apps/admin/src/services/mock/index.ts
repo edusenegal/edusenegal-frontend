@@ -124,6 +124,7 @@ function createInitialState() {
 }
 
 import { createAdminProto } from '@/services/mock/admin-proto';
+import { useAuthStore } from '@/stores/auth.store';
 
 export function createMockServices(): Services {
   const state = createInitialState();
@@ -332,6 +333,21 @@ export function createMockServices(): Services {
         if (!identifier.trim() || password.length < 4) {
           throw new AppError('unauthorized', 'Identifiant ou mot de passe incorrect.', 401);
         }
+        // Prototype : on pose une session cohérente (le store ne doit pas être
+        // « authentifié » avec session=null). Aucun appel réseau réel ne s'ensuit
+        // puisque tous les services sont mock.
+        useAuthStore.getState().setSession({
+          accessToken: 'mock-access-token',
+          refreshToken: 'mock-refresh-token',
+          expiresIn: 60 * 60 * 24,
+          userId: PROFILE.id,
+          activeSchoolId: '',
+          schoolUserId: '',
+          schoolIndicatif: '',
+          role: 'SUPER_ADMIN',
+          schoolType: 'LYCEE',
+          mustChangePassword: false,
+        });
         return respond(PROFILE, 360);
       },
       async logout(): Promise<void> {

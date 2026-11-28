@@ -9,4 +9,4 @@ import type { Services } from '@/services/ports';
 
 export const services: Services = createMockServices();
 
-export const SERVICES_MODE = 'mock' as const;
+export const SERVICES_MODE: 'mock' | 'api' = 'mock';

@@ -8,8 +8,11 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary/ErrorBoundary';
 import { initTheme } from '@/utils/theme';
 import '@/styles/global.css';
 import { startPushLifecycle } from '@/services/push/bootstrap';
+import { SERVICES_MODE } from '@/services';
 
-startPushLifecycle();
+// Prototype mock : pas d'enregistrement push contre un vrai backend
+// (sinon 401 → refresh → déconnexion juste après le login).
+if (SERVICES_MODE === 'api') startPushLifecycle();
 
 initTheme();
 
