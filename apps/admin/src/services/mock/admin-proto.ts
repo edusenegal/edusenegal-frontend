@@ -28,6 +28,7 @@ import type {
   Transaction,
   SchoolCollection,
   UnpaidStudent,
+  PaidStudent,
 } from '@/types/domain';
 
 const d = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -165,11 +166,38 @@ export function createAdminProto(): AdminProtoServices {
   };
   const alertedAt: Record<string, string> = {};
   const nowStr = () => new Date().toLocaleDateString('fr-FR');
+  const blocked = new Set<string>();
+  const FIRST = ['Awa', 'Mamadou', 'Khadija', 'Ousmane', 'Aïssatou', 'Ibrahima', 'Fatou', 'Cheikh', 'Mariama', 'Pape', 'Seynabou', 'Modou', 'Ramatoulaye', 'Abdou', 'Ndeye', 'Alioune', 'Bineta', 'Coumba', 'Lamine', 'Adama'];
+  const LAST = ['Diop', 'Ndiaye', 'Fall', 'Sarr', 'Ba', 'Gueye', 'Sow', 'Diallo', 'Kane', 'Mbaye', 'Thiam', 'Faye', 'Cissé', 'Camara', 'Seck', 'Diouf', 'Niang', 'Touré', 'Sy', 'Wade'];
+  const CLASSES: Record<'lycee' | 'college' | 'primaire', string[]> = {
+    lycee: ['2nde A', '2nde B', '1ère S1', '1ère S2', '1ère L', 'Terminale S2', 'Terminale L'],
+    college: ['6ème A', '5ème A', '4ème A', '4ème B', '3ème A', '3ème B'],
+    primaire: ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'],
+  };
+  // Échantillon d'élèves à jour par école (prototype), construit une fois et mis en cache.
+  const paidCache: Record<string, { id: string; name: string; className: string }[]> = {};
+  function paidOf(schoolId: string): { id: string; name: string; className: string }[] {
+    if (paidCache[schoolId]) return paidCache[schoolId]!;
+    const b = billing[schoolId];
+    const level = b?.level ?? 'lycee';
+    const classes = CLASSES[level];
+    const n = Math.min(10, Math.max(0, (b?.students ?? 0) - (b?.unpaid.length ?? 0)));
+    const list = Array.from({ length: n }, (_, i) => ({
+      id: `${schoolId}-p${i + 1}`,
+      name: `${FIRST[(i * 3) % FIRST.length]} ${LAST[(i * 7) % LAST.length]}`,
+      className: classes[i % classes.length]!,
+    }));
+    paidCache[schoolId] = list;
+    return list;
+  }
 
   return {
     adminDashboard: {
       async getOverview() {
         await d(300);
+        const unpaidStudents = Object.values(billing).reduce((s, b) => s + b.unpaid.length, 0);
+        const remainingFcfa = Object.values(billing).reduce((s, b) => s + b.unpaid.length * PRICE[b.level], 0);
+        const collectedFcfa = Object.values(billing).reduce((s, b) => s + Math.max(0, b.students - b.unpaid.length) * PRICE[b.level], 0);
         return {
           kpis: {
             schoolsActive: 5,
@@ -180,6 +208,7 @@ export function createAdminProto(): AdminProtoServices {
             paymentsPendingFcfa: 450000,
             paymentsPendingCount: 2,
           },
+          billing: { unpaidStudents, collectedFcfa, remainingFcfa },
           revenueSeries: [
             { label: 'Juin', value: 120000 }, { label: 'Juil', value: 90000 }, { label: 'Août', value: 110000 },
             { label: 'Sept', value: 210000 }, { label: 'Oct', value: 240000 }, { label: 'Nov', value: 170000 },
@@ -213,6 +242,24 @@ export function createAdminProto(): AdminProtoServices {
         if (!u) throw new Error('Utilisateur introuvable');
         u.status = status;
         return { ...u };
+      },
+      async update(userId, patch) {
+        await d(300);
+        const u = users.find((x) => x.id === userId);
+        if (!u) throw new Error('Utilisateur introuvable');
+        if (patch.name !== undefined) u.name = patch.name;
+        if (patch.email !== undefined) u.email = patch.email;
+        if (patch.role !== undefined) u.role = patch.role;
+        if (patch.scope !== undefined) u.scope = patch.scope;
+        return { ...u };
+      },
+      async resetPassword(_userId) {
+        await d(300);
+      },
+      async remove(userId) {
+        await d(300);
+        const i = users.findIndex((x) => x.id === userId);
+        if (i >= 0) users.splice(i, 1);
       },
     },
 
@@ -301,6 +348,7 @@ export function createAdminProto(): AdminProtoServices {
           dueFcfa: price,
           monthsOverdue: u.monthsOverdue,
           frozen: u.monthsOverdue >= GATING_MONTHS,
+          blocked: blocked.has(u.id),
           lastAlertAt: alertedAt[u.id] ?? null,
         }));
       },
@@ -308,6 +356,26 @@ export function createAdminProto(): AdminProtoServices {
         await d(350);
         for (const id of studentIds) alertedAt[id] = nowStr();
         return studentIds.length;
+      },
+      async listPaid(schoolId): Promise<PaidStudent[]> {
+        await d(250);
+        const b = billing[schoolId];
+        if (!b) return [];
+        const price = PRICE[b.level];
+        return paidOf(schoolId).map((s) => ({
+          id: s.id,
+          name: s.name,
+          className: s.className,
+          level: b.level,
+          amountFcfa: price,
+          paidAt: '05/10/2026',
+          blocked: blocked.has(s.id),
+        }));
+      },
+      async setStudentAccess(studentId, isBlocked): Promise<void> {
+        await d(250);
+        if (isBlocked) blocked.add(studentId);
+        else blocked.delete(studentId);
       },
     },
   };

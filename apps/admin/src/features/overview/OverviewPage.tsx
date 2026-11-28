@@ -69,6 +69,8 @@ export default function OverviewPage() {
               <StatTile label="Abonnements actifs" value={String(o.kpis.subscriptionsActive)} onClick={() => navigate('/abonnements')} />
               <StatTile label="MRR" value={fmtXOF(o.kpis.mrrFcfa)} tone="success" />
               <StatTile label="Paiements en attente" value={`${o.kpis.paymentsPendingCount} · ${fmtXOF(o.kpis.paymentsPendingFcfa)}`} tone="warning" onClick={() => navigate('/paiements')} />
+              <StatTile label="Élèves impayés (plateforme)" value={o.billing.unpaidStudents.toLocaleString('fr-FR')} tone="danger" onClick={() => navigate('/ecoles')} />
+              <StatTile label="Reste à encaisser" value={fmtXOF(o.billing.remainingFcfa)} tone="warning" onClick={() => navigate('/ecoles')} />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16, marginBottom: 16 }}>

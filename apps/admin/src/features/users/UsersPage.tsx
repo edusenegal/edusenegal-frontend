@@ -48,6 +48,36 @@ export default function UsersPage() {
     onError: () => toast.error('Action impossible.'),
   });
 
+  const resetPwd = useMutation({
+    mutationFn: (id: string) => platformUsers.resetPassword(id),
+    onSuccess: () => toast.success('Mot de passe réinitialisé — e-mail envoyé à l’utilisateur.'),
+    onError: () => toast.error('Réinitialisation impossible.'),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => platformUsers.remove(id),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['platform-users'] }); toast.success('Utilisateur supprimé.'); },
+    onError: () => toast.error('Suppression impossible.'),
+  });
+  const [edit, setEdit] = useState<PlatformUser | null>(null);
+  const [eForm, setEForm] = useState({ name: '', email: '', role: 'SUPPORT', scope: 'Plateforme' });
+  const update = useMutation({
+    mutationFn: () => platformUsers.update(edit!.id, eForm),
+    onSuccess: () => { setEdit(null); queryClient.invalidateQueries({ queryKey: ['platform-users'] }); toast.success('Utilisateur mis à jour.'); },
+    onError: () => toast.error('Mise à jour impossible.'),
+  });
+  function openEdit(u: PlatformUser) {
+    setEForm({ name: u.name, email: u.email, role: u.role, scope: u.scope });
+    setEdit(u);
+  }
+  async function onReset(u: PlatformUser) {
+    const ok = await confirm({ title: 'Réinitialiser le mot de passe', message: `Envoyer un nouveau mot de passe à ${u.email} ?` });
+    if (ok) resetPwd.mutate(u.id);
+  }
+  async function onDelete(u: PlatformUser) {
+    const ok = await confirm({ title: 'Supprimer l’utilisateur', message: `Supprimer définitivement ${u.name} (${u.email}) ?`, danger: true });
+    if (ok) remove.mutate(u.id);
+  }
+
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return (usersQuery.data ?? []).filter((u) => {
@@ -78,9 +108,14 @@ export default function UsersPage() {
       header: '',
       align: 'right',
       render: (u) => (
-        <Button variant="ghost" size="sm" onClick={() => onSuspend(u)} loading={setStatus.isPending && setStatus.variables?.id === u.id}>
-          {u.status === 'suspended' ? 'Réactiver' : 'Suspendre'}
-        </Button>
+        <div className="flex items-center gap-8" style={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+          <Button variant="ghost" size="sm" onClick={() => openEdit(u)}>Modifier</Button>
+          <Button variant="ghost" size="sm" loading={resetPwd.isPending && resetPwd.variables === u.id} onClick={() => onReset(u)}>Réinit. mot de passe</Button>
+          <Button variant="ghost" size="sm" onClick={() => onSuspend(u)} loading={setStatus.isPending && setStatus.variables?.id === u.id}>
+            {u.status === 'suspended' ? 'Réactiver' : 'Suspendre'}
+          </Button>
+          <Button variant="ghost" size="sm" loading={remove.isPending && remove.variables === u.id} onClick={() => onDelete(u)}>Supprimer</Button>
+        </div>
       ),
     },
   ];
@@ -129,6 +164,31 @@ export default function UsersPage() {
           </StateView>
         </Card>
       )}
+
+      <Sheet
+        title="Modifier l’utilisateur"
+        open={edit !== null}
+        onClose={() => setEdit(null)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setEdit(null)}>Annuler</Button>
+            <Button variant="primary" loading={update.isPending} disabled={!eForm.name.trim() || !eForm.email.trim()} onClick={() => update.mutate()}>Enregistrer</Button>
+          </>
+        }
+      >
+        <div className="flex-col gap-12">
+          <Field label="Nom complet" required><Input value={eForm.name} onChange={(e) => setEForm({ ...eForm, name: e.target.value })} /></Field>
+          <Field label="E-mail" required><Input type="email" value={eForm.email} onChange={(e) => setEForm({ ...eForm, email: e.target.value })} /></Field>
+          <Field label="Rôle">
+            <Select value={eForm.role} onChange={(e) => setEForm({ ...eForm, role: e.target.value })}>
+              <option value="SUPER_ADMIN">Super administrateur</option>
+              <option value="SUPPORT">Support</option>
+              <option value="BILLING">Facturation</option>
+            </Select>
+          </Field>
+          <Field label="Périmètre"><Input value={eForm.scope} onChange={(e) => setEForm({ ...eForm, scope: e.target.value })} /></Field>
+        </div>
+      </Sheet>
 
       <Sheet
         title="Inviter un utilisateur"

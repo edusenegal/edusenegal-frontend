@@ -224,6 +224,11 @@ export interface CreateSchoolTenantInput {
   city?: string;
   phone?: string;
   email?: string;
+  // Directeur créé dans le même flux (prototype)
+  directorFirstName?: string;
+  directorLastName?: string;
+  directorPhone?: string;
+  directorEmail?: string;
 }
 
 export interface AdminKpis {
@@ -248,8 +253,15 @@ export interface AdminAlert {
   to?: string; // route de l'élément concerné
 }
 
+export interface AdminBillingSummary {
+  unpaidStudents: number;
+  collectedFcfa: number;
+  remainingFcfa: number;
+}
+
 export interface AdminOverview {
   kpis: AdminKpis;
+  billing: AdminBillingSummary;
   revenueSeries: SeriesPoint[];
   enrollmentSeries: SeriesPoint[];
   recentActivity: AuditEvent[];
@@ -375,6 +387,17 @@ export interface UnpaidStudent {
   level: 'lycee' | 'college' | 'primaire';
   dueFcfa: number;
   monthsOverdue: number;
-  frozen: boolean;        // true = en lecture seule (appel/notes bloqués)
+  frozen: boolean;        // true = gel facturation (impayé >= seuil)
+  blocked: boolean;       // true = accès portail suspendu par l'admin
   lastAlertAt: string | null;
+}
+
+export interface PaidStudent {
+  id: string;
+  name: string;
+  className: string;
+  level: 'lycee' | 'college' | 'primaire';
+  amountFcfa: number;
+  paidAt: string;         // dd/mm/yyyy
+  blocked: boolean;       // accès portail suspendu par l'admin
 }

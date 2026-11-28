@@ -27,6 +27,7 @@ import type {
   PlatformSettings,
   SchoolCollection,
   UnpaidStudent,
+  PaidStudent,
   Work,
   WorkType,
 } from '@/types/domain';
@@ -119,6 +120,9 @@ export interface PlatformUsersPort {
   listRoles(): Promise<PlatformRole[]>;
   invite(input: InviteUserInput): Promise<PlatformUser>;
   setStatus(userId: string, status: PlatformUser['status']): Promise<PlatformUser>;
+  update(userId: string, patch: Partial<Pick<PlatformUser, 'name' | 'email' | 'role' | 'scope'>>): Promise<PlatformUser>;
+  resetPassword(userId: string): Promise<void>;
+  remove(userId: string): Promise<void>;
 }
 
 export interface SubscriptionsPort {
@@ -155,6 +159,10 @@ export interface StudentBillingPort {
   listUnpaid(schoolId: string): Promise<UnpaidStudent[]>;
   /** Lance une alerte/relance aux élèves (parents) indiqués ; renvoie le nombre envoyé. */
   sendAlert(schoolId: string, studentIds: string[]): Promise<number>;
+  /** Élèves à jour de leur abonnement SenÉtude. */
+  listPaid(schoolId: string): Promise<PaidStudent[]>;
+  /** Suspend / rétablit l'accès au portail d'un élève (depuis l'admin). */
+  setStudentAccess(studentId: string, blocked: boolean): Promise<void>;
 }
 
 export interface Services {

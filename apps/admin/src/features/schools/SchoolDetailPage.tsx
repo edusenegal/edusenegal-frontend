@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Badge, Button, Card, CardHeader, Field, Input, Select, Sheet, StatTile, StateView, Table, useConfirm, type Column } from '@/components/ui';
+import { Badge, Button, Card, CardHeader, Field, Input, Segmented, Select, Sheet, StatTile, StateView, Table, useConfirm, type Column } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
 import { toast } from '@/services/toast';
-import type { Pack, UnpaidStudent } from '@/types/domain';
+import type { Pack, PaidStudent, UnpaidStudent } from '@/types/domain';
 
 const STATUS_TONE = { ACTIVE: 'success', SUSPENDED: 'warning', CANCELLED: 'danger' } as const;
 const STATUS_LABEL = { ACTIVE: 'Actif', SUSPENDED: 'Suspendu', CANCELLED: 'Résilié' } as const;
@@ -85,7 +85,10 @@ export default function SchoolDetailPage() {
   // ── Recouvrement des abonnements élèves SenÉtude ────────────────
   const collectionQuery = useQuery({ queryKey: ['school-collection', schoolId], queryFn: () => studentBilling.getSchoolCollection(schoolId!), enabled: Boolean(schoolId) });
   const unpaidQuery = useQuery({ queryKey: ['school-unpaid', schoolId], queryFn: () => studentBilling.listUnpaid(schoolId!), enabled: Boolean(schoolId) });
+  const paidQuery = useQuery({ queryKey: ['school-paid', schoolId], queryFn: () => studentBilling.listPaid(schoolId!), enabled: Boolean(schoolId) });
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [billingTab, setBillingTab] = useState<'unpaid' | 'paid'>('unpaid');
+  const [classFilter, setClassFilter] = useState('all');
   const alert = useMutation({
     mutationFn: (ids: string[]) => studentBilling.sendAlert(schoolId!, ids),
     onSuccess: (n) => {
@@ -95,31 +98,53 @@ export default function SchoolDetailPage() {
     },
     onError: () => toast.error('Envoi des alertes impossible.'),
   });
+  const setAccess = useMutation({
+    mutationFn: ({ id, blocked }: { id: string; blocked: boolean }) => studentBilling.setStudentAccess(id, blocked),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['school-unpaid', schoolId] });
+      queryClient.invalidateQueries({ queryKey: ['school-paid', schoolId] });
+      toast.success('Accès de l’élève mis à jour.');
+    },
+    onError: () => toast.error('Action impossible.'),
+  });
   const money = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
   function toggleSel(id: string) {
     setSelected((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   }
+  const classes = useMemo(() => {
+    const set = new Set<string>();
+    (unpaidQuery.data ?? []).forEach((u) => set.add(u.className));
+    (paidQuery.data ?? []).forEach((p) => set.add(p.className));
+    return [...set].sort((a, b) => a.localeCompare(b, 'fr'));
+  }, [unpaidQuery.data, paidQuery.data]);
+  const byClass = <T extends { className: string }>(rows: T[]) => rows.filter((r) => classFilter === 'all' || r.className === classFilter);
+  function accessCell(studentBlocked: boolean, id: string) {
+    return (
+      <div className="flex items-center gap-10" style={{ justifyContent: 'flex-end' }}>
+        {studentBlocked ? <Badge tone="danger">Accès suspendu</Badge> : null}
+        <Button variant="ghost" size="sm" loading={setAccess.isPending && setAccess.variables?.id === id} onClick={() => setAccess.mutate({ id, blocked: !studentBlocked })}>
+          {studentBlocked ? 'Rétablir l’accès' : 'Suspendre l’accès'}
+        </Button>
+      </div>
+    );
+  }
   const unpaidCols: Column<UnpaidStudent>[] = [
-    {
-      key: 'sel',
-      header: '',
-      render: (u) => <input type="checkbox" aria-label={`Sélectionner ${u.name}`} checked={selected.has(u.id)} onChange={() => toggleSel(u.id)} />,
-    },
+    { key: 'sel', header: '', render: (u) => <input type="checkbox" aria-label={`Sélectionner ${u.name}`} checked={selected.has(u.id)} onChange={() => toggleSel(u.id)} /> },
     { key: 'nom', header: 'Élève', render: (u) => <div><strong>{u.name}</strong><div className="text-sm text-muted">{u.className}</div></div> },
     { key: 'du', header: 'Montant dû', align: 'right', render: (u) => money(u.dueFcfa) },
     { key: 'retard', header: 'Retard', align: 'right', render: (u) => `${u.monthsOverdue} mois` },
     { key: 'etat', header: 'État', render: (u) => (u.frozen ? <Badge tone="danger">Gelé</Badge> : <Badge tone="warning">Impayé</Badge>) },
     { key: 'alerte', header: 'Dernière alerte', render: (u) => u.lastAlertAt ?? '—' },
-    {
-      key: 'action',
-      header: '',
-      align: 'right',
-      render: (u) => (
-        <Button variant="ghost" size="sm" loading={alert.isPending && alert.variables?.length === 1 && alert.variables[0] === u.id} onClick={() => alert.mutate([u.id])}>
-          Alerter
-        </Button>
-      ),
-    },
+    { key: 'acces', header: 'Portail', align: 'right', render: (u) => accessCell(u.blocked, u.id) },
+    { key: 'action', header: '', align: 'right', render: (u) => (
+      <Button variant="ghost" size="sm" loading={alert.isPending && alert.variables?.length === 1 && alert.variables[0] === u.id} onClick={() => alert.mutate([u.id])}>Alerter</Button>
+    ) },
+  ];
+  const paidCols: Column<PaidStudent>[] = [
+    { key: 'nom', header: 'Élève', render: (s) => <div><strong>{s.name}</strong><div className="text-sm text-muted">{s.className}</div></div> },
+    { key: 'montant', header: 'Payé', align: 'right', render: (s) => money(s.amountFcfa) },
+    { key: 'date', header: 'Payé le', render: (s) => s.paidAt },
+    { key: 'acces', header: 'Portail', align: 'right', render: (s) => accessCell(s.blocked, s.id) },
   ];
 
   const currentPack = packsQuery.data?.find((p) => p.code === packCode);
@@ -156,6 +181,14 @@ export default function SchoolDetailPage() {
       <StateView loading={schoolsQuery.isLoading} error={schoolsQuery.error} empty={!school && !schoolsQuery.isLoading} emptyLabel="École introuvable.">
         {school ? (
           <>
+            {!school.active ? (
+              <Card style={{ marginBottom: 16, borderLeft: '4px solid var(--color-danger, #dc2626)' }}>
+                <div style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Badge tone="danger">Établissement suspendu</Badge>
+                  <span style={{ fontSize: 13.5 }}>Les comptes de cet établissement n’ont plus accès à SenÉtude — un message « établissement suspendu » leur est affiché à la connexion.</span>
+                </div>
+              </Card>
+            ) : null}
             <Card style={{ marginBottom: 16 }}>
               <CardHeader title="Établissement" action={<Badge tone={school.active ? 'success' : 'warning'}>{school.active ? 'Active' : 'Suspendue'}</Badge>} />
               <div style={{ display: 'flex', gap: 24, padding: '12px 24px', flexWrap: 'wrap', fontSize: 13.5 }}>
@@ -219,15 +252,32 @@ export default function SchoolDetailPage() {
                   </div>
                 ) : null}
               </StateView>
+              <div style={{ display: 'flex', gap: 12, padding: '4px 24px 8px', flexWrap: 'wrap', alignItems: 'end' }}>
+                <Segmented
+                  options={[
+                    { value: 'unpaid', label: `Impayés (${unpaidQuery.data?.length ?? 0})` },
+                    { value: 'paid', label: `À jour (${paidQuery.data?.length ?? 0})` },
+                  ]}
+                  value={billingTab}
+                  onChange={(v) => setBillingTab(v)}
+                />
+                <Field label="Classe">
+                  <Select value={classFilter} onChange={(e) => setClassFilter(e.target.value)} style={{ minWidth: 160 }}>
+                    <option value="all">Toutes les classes</option>
+                    {classes.map((cl) => <option key={cl} value={cl}>{cl}</option>)}
+                  </Select>
+                </Field>
+              </div>
               <div style={{ padding: '0 8px 8px' }}>
-                <StateView
-                  loading={unpaidQuery.isLoading}
-                  error={unpaidQuery.error}
-                  empty={unpaidQuery.data?.length === 0}
-                  emptyLabel="Tous les élèves sont à jour de leur abonnement. 🎉"
-                >
-                  <Table columns={unpaidCols} rows={unpaidQuery.data ?? []} rowKey={(u) => u.id} />
-                </StateView>
+                {billingTab === 'unpaid' ? (
+                  <StateView loading={unpaidQuery.isLoading} error={unpaidQuery.error} empty={byClass(unpaidQuery.data ?? []).length === 0} emptyLabel="Aucun impayé pour ce filtre. 🎉">
+                    <Table columns={unpaidCols} rows={byClass(unpaidQuery.data ?? [])} rowKey={(u) => u.id} />
+                  </StateView>
+                ) : (
+                  <StateView loading={paidQuery.isLoading} error={paidQuery.error} empty={byClass(paidQuery.data ?? []).length === 0} emptyLabel="Aucun élève à jour pour ce filtre.">
+                    <Table columns={paidCols} rows={byClass(paidQuery.data ?? [])} rowKey={(s) => s.id} />
+                  </StateView>
+                )}
               </div>
             </Card>
 

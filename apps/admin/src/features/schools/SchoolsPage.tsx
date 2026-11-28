@@ -24,12 +24,12 @@ export default function SchoolsPage() {
 
   // Création
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ name: '', type: 'LYCEE', ownership: 'PRIVE', region: '', city: '', phone: '', email: '' });
+  const [f, setF] = useState({ name: '', type: 'LYCEE', ownership: 'PRIVE', region: '', city: '', phone: '', email: '', directorFirstName: '', directorLastName: '', directorPhone: '', directorEmail: '' });
   const create = useMutation({
     mutationFn: () => schools.create(f),
     onSuccess: () => {
       setOpen(false);
-      setF({ name: '', type: 'LYCEE', ownership: 'PRIVE', region: '', city: '', phone: '', email: '' });
+      setF({ name: '', type: 'LYCEE', ownership: 'PRIVE', region: '', city: '', phone: '', email: '', directorFirstName: '', directorLastName: '', directorPhone: '', directorEmail: '' });
       queryClient.invalidateQueries({ queryKey: ['admin-schools'] });
       toast.success('École créée.');
     },
@@ -125,6 +125,19 @@ export default function SchoolsPage() {
           <div className="grid-2">
             <Field label="Téléphone"><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
             <Field label="E-mail"><Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
+          </div>
+
+          <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 12, marginTop: 4 }}>
+            <strong style={{ fontSize: 13.5 }}>Directeur de l’établissement</strong>
+            <p className="text-sm text-muted" style={{ margin: '2px 0 10px' }}>Un compte directeur est créé et invité par e-mail.</p>
+            <div className="grid-2">
+              <Field label="Prénom"><Input value={f.directorFirstName} onChange={(e) => setF({ ...f, directorFirstName: e.target.value })} /></Field>
+              <Field label="Nom"><Input value={f.directorLastName} onChange={(e) => setF({ ...f, directorLastName: e.target.value })} /></Field>
+            </div>
+            <div className="grid-2">
+              <Field label="Téléphone"><Input value={f.directorPhone} onChange={(e) => setF({ ...f, directorPhone: e.target.value })} /></Field>
+              <Field label="E-mail"><Input type="email" value={f.directorEmail} onChange={(e) => setF({ ...f, directorEmail: e.target.value })} /></Field>
+            </div>
           </div>
         </div>
       </Sheet>

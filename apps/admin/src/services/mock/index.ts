@@ -394,7 +394,7 @@ export function createMockServices(): Services {
           city: input.city ?? null,
           phone: input.phone ?? null,
           email: input.email ?? null,
-          directorId: null,
+          directorId: (input.directorFirstName || input.directorLastName) ? `dir-${Date.now()}` : null,
           logoUrl: null,
           active: true,
           plan: 'ESSENTIEL',
