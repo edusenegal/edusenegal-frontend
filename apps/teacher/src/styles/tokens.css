@@ -90,6 +90,7 @@
   /* Gabarit */
   --layout-max: 1440px;
   --sidebar-width: 256px;
+  --sidebar-rail: 76px;
   --header-height: 64px;
   --touch-target: 44px;
 

@@ -1,15 +1,21 @@
 import { useLocation } from 'react-router-dom';
 import { labelForPath } from '@/app/navigation';
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
+import type { School } from '@/types/domain';
 import { ThemeToggle } from './ThemeToggle';
+import { AccountMenu } from './AccountMenu';
 import styles from './Topbar.module.css';
 
 interface TopbarProps {
+  school: School | undefined;
   onMenuClick(): void;
 }
 
-export function Topbar({ onMenuClick }: TopbarProps) {
+/** Barre supérieure : fil d'Ariane, recherche, notifications, thème, compte. */
+export function Topbar({ school, onMenuClick }: TopbarProps) {
   const location = useLocation();
+  const page = labelForPath(location.pathname);
+
   return (
     <header className={styles.topbar}>
       <button type="button" className={styles.menuBtn} onClick={onMenuClick} aria-label="Ouvrir le menu">
@@ -17,11 +23,26 @@ export function Topbar({ onMenuClick }: TopbarProps) {
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </button>
-      <h1 className={styles.title}>{labelForPath(location.pathname)}</h1>
-      <div className={styles.actions}>
-        <ThemeToggle />
-        <NotificationsBell />
+
+      <div className={styles.crumb}>
+        <span className={styles.est}>{school?.name ?? 'EduSénégal'}</span>
+        <span className={styles.sep} aria-hidden="true">/</span>
+        <span className={styles.page}>{page}</span>
       </div>
+
+      <label className={styles.search}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.2-3.2" />
+        </svg>
+        <input type="search" placeholder="Rechercher…" aria-label="Rechercher" />
+      </label>
+
+      <div className={styles.spacer} />
+
+      <NotificationsBell />
+      <ThemeToggle />
+      <AccountMenu />
     </header>
   );
 }

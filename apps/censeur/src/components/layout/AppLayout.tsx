@@ -20,7 +20,7 @@ export function AppLayout() {
       <Sidebar school={school} mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} />
       {mobileOpen ? <div className={styles.backdrop} onClick={() => setMobileOpen(false)} /> : null}
       <div className={styles.main}>
-        <Topbar onMenuClick={() => setMobileOpen((v) => !v)} />
+        <Topbar school={school} onMenuClick={() => setMobileOpen((v) => !v)} />
         <main className={styles.content}>
           {/* Isole chaque page : un crash ou un chunk manquant n'efface plus
               toute l'application (page blanche) — la sidebar reste, la zone de
