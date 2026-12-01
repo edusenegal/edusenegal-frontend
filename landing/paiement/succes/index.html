@@ -43,6 +43,12 @@
     margin-top:22px; background:var(--accent-soft); color:var(--fg);
     border-radius:14px; padding:14px 16px; font-size:14px; font-weight:600;
   }
+  .receipt{ margin-top:18px; border:1px solid var(--line); border-radius:14px; overflow:hidden; text-align:left; }
+  .receipt .line{ display:flex; align-items:center; justify-content:space-between; padding:11px 14px; font-size:14px; }
+  .receipt .line + .line{ border-top:1px solid var(--line); }
+  .receipt .line span{ color:var(--muted); }
+  .receipt .line b{ color:var(--fg); font-variant-numeric:tabular-nums; font-weight:700; }
+  .receipt .line.total b{ color:var(--accent); }
   .ref{
     margin-top:18px; font-size:12.5px; color:var(--muted);
     border-top:1px solid var(--line); padding-top:14px; word-break:break-all;
@@ -63,12 +69,32 @@
     <h1>Paiement reçu</h1>
     <p>Votre paiement a bien été pris en compte.</p>
     <div class="hint">Retrouvez votre reçu et votre solde mis à jour dans l’application&nbsp;SenÉtude.</div>
+    <div class="receipt" id="receipt" hidden>
+      <div class="line total"><span>Montant payé</span><b id="paid"></b></div>
+      <div class="line" id="balLine"><span>Solde restant</span><b id="bal"></b></div>
+    </div>
     <p class="muted-note">Vous pouvez fermer cette page et revenir à l’application.</p>
     <div class="ref" id="ref" hidden>Référence du paiement&nbsp;: <b id="tx"></b></div>
   </main>
   <script>
-    try { var p=new URLSearchParams(location.search), tx=p.get('tx');
-      if(tx){document.getElementById('tx').textContent=tx;document.getElementById('ref').hidden=false;} } catch(e){}
+    // Le backend peut ajouter ?tx=<ref>&montant=<paye>&solde=<restant> a l'URL de retour.
+    (function(){
+      function money(v){ var n=Number(v); if(!v || !isFinite(n)) return null;
+        return n.toLocaleString('fr-FR').replace(/\u202F|\u00A0/g,' ') + ' FCFA'; }
+      try{
+        var p=new URLSearchParams(location.search);
+        var tx=p.get('tx');
+        if(tx){ document.getElementById('tx').textContent=tx; document.getElementById('ref').hidden=false; }
+        var paid=money(p.get('montant')||p.get('amount'));
+        var bal=money(p.get('solde')||p.get('balance'));
+        if(paid){
+          document.getElementById('paid').textContent=paid;
+          if(bal){ document.getElementById('bal').textContent=bal; }
+          else { document.getElementById('balLine').style.display='none'; }
+          document.getElementById('receipt').hidden=false;
+        }
+      }catch(e){}
+    })();
   </script>
 </body>
 </html>

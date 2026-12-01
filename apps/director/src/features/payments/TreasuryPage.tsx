@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
 import {
@@ -85,6 +85,8 @@ export default function TreasuryPage() {
   const { schoolWallet, personnel } = useServices();
   const queryClient = useQueryClient();
   const currentUserId = useAuthStore((s) => s.session?.userId ?? '');
+  // Après un cashout exécuté, on amène l'utilisateur à la liste des transactions.
+  const historyRef = useRef<HTMLDivElement>(null);
 
   // ── Filtres de l'historique ──
   const [direction, setDirection] = useState<DirectionFilter>('ALL');
@@ -175,6 +177,12 @@ export default function TreasuryPage() {
     onSuccess: (c) => {
       setOtpTarget(null); setOtp('');
       invalidateAll();
+      if (c.status === 'EXECUTED') {
+        // Redirige vers la liste des transactions : filtre sorties + défilement.
+        setDirection('OUT');
+        setHistPage(0);
+        setTimeout(() => historyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+      }
       pushToast(
         c.status === 'EXECUTED' ? 'success' : c.status === 'FAILED' ? 'error' : 'info',
         c.status === 'EXECUTED'
@@ -397,6 +405,7 @@ export default function TreasuryPage() {
         </Card>
       </div>
 
+      <div ref={historyRef} aria-hidden="true" />
       <Card>
         <CardHeader
           title="Historique du solde"
