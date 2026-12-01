@@ -3,6 +3,7 @@ import { labelForPath } from '@/app/navigation';
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import type { School } from '@/types/domain';
 import { ThemeToggle } from './ThemeToggle';
+import { GlobalSearch } from './GlobalSearch';
 import { YearChip } from './YearChip';
 import { AccountMenu } from './AccountMenu';
 import styles from './Topbar.module.css';
@@ -31,13 +32,7 @@ export function Topbar({ school, onMenuClick }: TopbarProps) {
         <span className={styles.page}>{page}</span>
       </div>
 
-      <label className={styles.search}>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.2-3.2" />
-        </svg>
-        <input type="search" placeholder="Rechercher…" aria-label="Rechercher" />
-      </label>
+      <GlobalSearch />
 
       <div className={styles.spacer} />
 
