@@ -2,6 +2,7 @@ import axios, { type AxiosError, type AxiosRequestConfig, type InternalAxiosRequ
 import { config } from '@/app/config';
 import { AppError, kindFromStatus, messageFor, toAppError } from '@/services/errors';
 import { useAuthStore } from '@/stores/auth.store';
+import { useYearStore } from '@/stores/year.store';
 import type { ApiErrorDto, LoginResponseDto } from '@/types/api';
 
 // Doit rester SUPÉRIEUR au budget de la passerelle, sinon le navigateur
@@ -293,6 +294,10 @@ axiosInstance.interceptors.response.use(
 
 async function rawRequest<T>(path: string, options: RequestOptions): Promise<T> {
   const { method = 'GET', body, formData, query, anonymous = false, signal, responseType = 'json' } = options;
+
+  if (!anonymous && method !== 'GET' && !path.startsWith('/api/v1/auth/') && useYearStore.getState().selected) {
+    throw new AppError(kindFromStatus(403), 'Année clôturée — revenez à l’année en cours pour modifier.', 403);
+  }
 
   const params: Record<string, string> = {};
   if (query) {

@@ -125,3 +125,30 @@
     display: none;
   }
 }
+
+.ro {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.ro:hover {
+  background: var(--color-warning-bg);
+}
+.lock {
+  flex: none;
+}
+.check {
+  width: 14px;
+  flex: none;
+  color: var(--brand-primary);
+  font-weight: 700;
+  text-align: center;
+}
+.item.active .itemLabel {
+  color: var(--brand-primary-strong);
+}
+
+.item .itemLabel {
+  flex: 1;
+  text-align: left;
+}

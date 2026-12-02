@@ -1,4 +1,5 @@
 import { request, sessionContext } from '@/api/client';
+import { useYearStore } from '@/stores/year.store';
 import type { AcademicYearDto, ClassInfoDto } from '@/types/api';
 
 /**
@@ -13,6 +14,9 @@ import type { AcademicYearDto, ClassInfoDto } from '@/types/api';
 let yearCache: { schoolId: string; yearId: string } | null = null;
 
 export async function resolveYearId(): Promise<string> {
+  // Consultation d'une année passée : on recadre les lectures sur elle.
+  const override = useYearStore.getState().selected;
+  if (override) return override.id;
   const { schoolId } = sessionContext();
   if (yearCache?.schoolId === schoolId) {
     return yearCache.yearId;

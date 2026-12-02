@@ -6,6 +6,7 @@ import { StateView } from '@/components/ui';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { ReadOnlyBanner } from './ReadOnlyBanner';
 import styles from './AppLayout.module.css';
 
 /** Coquille de l'application : sidebar + topbar + contenu de la route active. */
@@ -21,6 +22,7 @@ export function AppLayout() {
       {mobileOpen ? <div className={styles.backdrop} onClick={() => setMobileOpen(false)} /> : null}
       <div className={styles.main}>
         <Topbar school={school} onMenuClick={() => setMobileOpen((v) => !v)} />
+        <ReadOnlyBanner />
         <main className={styles.content}>
           {/* Isole chaque page : un crash ou un chunk manquant n'efface plus
               toute l'application (page blanche) — la sidebar reste, la zone de
