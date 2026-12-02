@@ -13,6 +13,14 @@ export default function AcademicYearPage() {
 
   const years = useQuery({ queryKey: ['academic-years'], queryFn: () => school.listAcademicYears() });
   const hasOpenYear = years.data?.some((y) => y.statut === 'ouverte') ?? false;
+  const openYear = years.data?.find((y) => y.statut === 'ouverte') ?? null;
+  // Clôture possible seulement une fois la période de l'année écoulée
+  // (date de fin passée). dateFin est au format jj/mm/aaaa.
+  const finTs = (() => {
+    const m = openYear?.dateFin?.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59).getTime() : null;
+  })();
+  const periodeTerminee = finTs == null ? true : Date.now() >= finTs;
 
   return (
     <div>
@@ -24,9 +32,21 @@ export default function AcademicYearPage() {
             // Une seule action : clôturer l’année en cours ouvre la suivante
             // (bascule complète). Pas de bouton « ouvrir » distinct tant qu’une
             // année est ouverte.
-            <Button variant="primary" onClick={() => navigate('/annee-scolaire/cloturer')}>
-              Clôturer l’année scolaire
-            </Button>
+            <span
+              title={
+                periodeTerminee
+                  ? 'Clôturer cette année et basculer sur la suivante.'
+                  : `Clôture possible à partir du ${openYear?.dateFin} (fin de l’année scolaire).`
+              }
+            >
+              <Button
+                variant="primary"
+                disabled={!periodeTerminee}
+                onClick={() => navigate('/annee-scolaire/cloturer')}
+              >
+                Clôturer l’année scolaire
+              </Button>
+            </span>
           ) : (
             <Button variant="primary" onClick={() => navigate('/annee-scolaire/ouvrir')}>
               + Ouvrir une année scolaire
