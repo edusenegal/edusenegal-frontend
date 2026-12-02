@@ -19,7 +19,7 @@ import {
 } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
-import type { RolloverReport } from '@/types/domain';
+import type { Mention, RolloverReport } from '@/types/domain';
 
 type Unplaced = RolloverReport['unplaced'][number];
 
@@ -45,6 +45,11 @@ function shiftIso(fr: string): string {
   return `${yy}-${(m ?? '').padStart(2, '0')}-${(d ?? '').padStart(2, '0')}`;
 }
 
+/** Mention de diplôme par défaut, déduite de la moyenne annuelle. */
+function mentionFromAvg(m: number): Mention {
+  return m >= 16 ? 'excellent' : m >= 14 ? 'tres_bien' : m >= 12 ? 'bien' : m >= 11 ? 'assez_bien' : 'passable';
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ minWidth: 150, padding: '10px 14px', border: '1px solid var(--color-border)', borderRadius: 10 }}>
@@ -63,7 +68,7 @@ export default function CloseYearRollover() {
   const navigate = useNavigate();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
-  const { school, students, classes } = useServices();
+  const { school, students, classes, academicResults } = useServices();
 
   const yearsQuery = useQuery({ queryKey: ['academic-years'], queryFn: () => school.listAcademicYears() });
   const openYear = yearsQuery.data?.find((y) => y.statut === 'ouverte');
@@ -74,6 +79,32 @@ export default function CloseYearRollover() {
     enabled: Boolean(openYear),
   });
   const preview = previewQuery.data;
+
+  // ── Diplômés de fin de cycle (classes de Terminale) ──────────────
+  const classesByYearQuery = useQuery({
+    queryKey: ['classes-by-year', openYear?.id],
+    queryFn: () => classes.listByYear(openYear!.id),
+    enabled: Boolean(openYear),
+  });
+  const terminaleClasses = useMemo(
+    () => (classesByYearQuery.data ?? []).filter((c) => c.level === 'Terminale'),
+    [classesByYearQuery.data],
+  );
+  const terminaleIds = terminaleClasses.map((c) => c.id).join(',');
+  const gradsQuery = useQuery({
+    queryKey: ['terminale-results', openYear?.id, terminaleIds],
+    queryFn: async () => {
+      const lists = await Promise.all(
+        terminaleClasses.map((c) =>
+          academicResults.getClassYearResults(c.id).then((rs) =>
+            rs.map((r) => ({ ...r, _classId: c.id, _className: c.name })),
+          ),
+        ),
+      );
+      return lists.flat();
+    },
+    enabled: terminaleClasses.length > 0,
+  });
 
   const studentsQuery = useQuery({ queryKey: ['students'], queryFn: () => students.list() });
   const classesQuery = useQuery({ queryKey: ['classes'], queryFn: () => classes.list() });
@@ -97,6 +128,21 @@ export default function CloseYearRollover() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [report, setReport] = useState<RolloverReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dip, setDip] = useState<Record<string, { diplome: boolean; mention: Mention | null }>>({});
+  const diplomaMutation = useMutation({
+    mutationFn: (v: { studentId: string; classId: string; diplome: boolean; diplomaMention: Mention | null }) =>
+      academicResults.setDiploma(v.studentId, v.classId, { diplome: v.diplome, diplomaMention: v.diplomaMention }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['terminale-results'] });
+      queryClient.invalidateQueries({ queryKey: ['graduates'] });
+      if (openYear) queryClient.invalidateQueries({ queryKey: ['rollover-preview', openYear.id] });
+    },
+    onError: (e: unknown) => setError(e instanceof AppError ? e.message : 'Diplôme non enregistré.'),
+  });
+  function saveDiploma(studentId: string, classId: string, next: { diplome: boolean; mention: Mention | null }) {
+    setDip((prev) => ({ ...prev, [studentId]: next }));
+    diplomaMutation.mutate({ studentId, classId, diplome: next.diplome, diplomaMention: next.diplome ? next.mention : null });
+  }
 
   useEffect(() => {
     if (openYear && !label) {
@@ -358,6 +404,64 @@ export default function CloseYearRollover() {
                       );
                     })}
                   </div>
+                </div>
+              </Card>
+            ) : null}
+
+            {terminaleClasses.length > 0 ? (
+              <Card style={{ marginBottom: 16 }}>
+                <CardHeader title="Diplômés — fin de cycle (Terminale)" />
+                <div style={{ padding: '4px 24px 16px' }}>
+                  <p className="text-sm text-muted" style={{ marginBottom: 14 }}>
+                    Arrêtez les diplômes des classes de Terminale avant de clôturer. Par défaut, un élève ayant la moyenne
+                    (≥ 10) est diplômé ; décochez pour un échec. Enregistré immédiatement, modifiable à tout moment.
+                  </p>
+                  <StateView
+                    loading={gradsQuery.isLoading}
+                    error={gradsQuery.error}
+                    empty={(gradsQuery.data ?? []).length === 0}
+                    emptyLabel="Aucun résultat de Terminale pour cette année."
+                  >
+                    <div className="flex-col gap-12">
+                      {(gradsQuery.data ?? []).map((r) => {
+                        const cur = dip[r.studentId] ?? {
+                          diplome: r.diplome ?? r.moyenneAnnuelle >= 10,
+                          mention: r.diplomaMention ?? mentionFromAvg(r.moyenneAnnuelle),
+                        };
+                        const saving = diplomaMutation.isPending && diplomaMutation.variables?.studentId === r.studentId;
+                        return (
+                          <div key={r.studentId} style={{ padding: 12, border: '1px solid var(--color-border)', borderRadius: 10 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={cur.diplome}
+                                  onChange={(e) => saveDiploma(r.studentId, r._classId, { diplome: e.target.checked, mention: cur.mention })}
+                                />
+                                <span style={{ fontWeight: 600 }}>{r.studentNom}</span>
+                              </label>
+                              <span className="text-muted">— {r._className} — moyenne {r.moyenneAnnuelle.toFixed(2)}/20</span>
+                              {cur.diplome ? (
+                                <Select
+                                  value={cur.mention ?? 'passable'}
+                                  onChange={(e) => saveDiploma(r.studentId, r._classId, { diplome: true, mention: e.target.value as Mention })}
+                                >
+                                  <option value="passable">Passable</option>
+                                  <option value="assez_bien">Assez bien</option>
+                                  <option value="bien">Bien</option>
+                                  <option value="tres_bien">Très bien</option>
+                                  <option value="excellent">Excellent</option>
+                                </Select>
+                              ) : (
+                                <Badge tone="danger">Non diplômé</Badge>
+                              )}
+                              {saving ? <span className="text-xs text-muted">enregistrement…</span> : null}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </StateView>
                 </div>
               </Card>
             ) : null}
