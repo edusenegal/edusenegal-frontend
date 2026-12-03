@@ -4,7 +4,7 @@ import { AppError } from '@/services/errors';
 import { isoToFR } from '@/utils/format';
 import type { ClassPaymentStatsDto, SchoolFinancialStatsDto } from '@/types/api';
 import type { PaymentConfigPort } from '@/services/ports';
-import type { PaymentChannel, PaymentConfig, PaymentType } from '@/types/domain';
+import type { PaymentChannel, PaymentConfig, PaymentType, StudentPayment } from '@/types/domain';
 
 /**
  * Portage réel partiel — taux de recouvrement agrégé ET par élève pour un
@@ -85,9 +85,25 @@ function fromConfigResponse(dto: PaymentConfigResponseDto): PaymentConfig {
   };
 }
 
+interface StudentPaymentDto {
+  id: string;
+  type: string | null;
+  status: string | null;
+  amountFcfa: number | null;
+  netAmountFcfa: number | null;
+  channel: string | null;
+  externalRef: string | null;
+  period: string | null;
+  installmentNumber: number | null;
+  totalInstallments: number | null;
+  paidDate: string | null;
+  receiptUrl: string | null;
+  createdAt: string | null;
+}
+
 export function createPaymentsApi(): Pick<
   PaymentConfigPort,
-  'get' | 'save' | 'getCollectionRateForStudents' | 'getPaymentRatesForStudents' | 'getClassStats' | 'getSchoolRecovery'
+  'get' | 'save' | 'getCollectionRateForStudents' | 'getPaymentRatesForStudents' | 'getClassStats' | 'getSchoolRecovery' | 'getStudentPayments'
 > {
   async function fetchStats(studentIds: string[], classId?: string): Promise<ClassPaymentStatsDto | null> {
     if (studentIds.length === 0) return null;
@@ -151,6 +167,30 @@ export function createPaymentsApi(): Pick<
         result[row.studentId] = row.collectionRate;
       }
       return result;
+    },
+
+    async getStudentPayments(studentId: string): Promise<StudentPayment[]> {
+      const { schoolId } = sessionContext();
+      const yearId = await resolveYearId();
+      const dtos = await request<StudentPaymentDto[]>(
+        `/api/v1/payments/student/${encodeURIComponent(studentId)}`,
+        { query: { schoolId, yearId } },
+      );
+      return (dtos ?? [])
+        .map((d) => ({
+          id: d.id,
+          type: d.type ? (TYPE_FROM_API[d.type] ?? null) : null,
+          status: d.status ?? '',
+          amountFcfa: d.netAmountFcfa ?? d.amountFcfa ?? 0,
+          channel: d.channel ? (CHANNEL_FROM_API[d.channel] ?? null) : null,
+          reference: d.externalRef ?? null,
+          period: d.period ?? null,
+          installmentNumber: d.installmentNumber ?? 0,
+          totalInstallments: d.totalInstallments ?? 0,
+          paidDate: d.paidDate ? isoToFR(d.paidDate.slice(0, 10)) : null,
+          receiptUrl: d.receiptUrl ?? null,
+        }))
+        .sort((a, b) => (b.paidDate ?? '').localeCompare(a.paidDate ?? ''));
     },
 
     async getClassStats(studentIds: string[], classId?: string) {

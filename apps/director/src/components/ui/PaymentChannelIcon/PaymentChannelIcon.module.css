@@ -18,3 +18,14 @@
   vertical-align: middle;
   flex: 0 0 auto;
 }
+
+/* Canal « espèces » — billet vert. */
+.cash {
+  background: var(--color-success-bg, #eaf6f0);
+  color: var(--color-success, #0e7a56);
+}
+.fallback svg {
+  width: 64%;
+  height: 64%;
+  display: block;
+}

@@ -1132,6 +1132,15 @@ export function createMockServices(): Services {
           collectionRate: rate,
         });
       },
+      async getStudentPayments(studentId) {
+        const st = state.students.find((x) => x.id === studentId);
+        const paid = (st?.tauxPaiement ?? 0) >= 100;
+        return respond([
+          { id: `pay-${studentId}-1`, type: 'inscription_seule', status: 'COMPLETED', amountFcfa: 100000, channel: 'orange_money', reference: 'OM-DEMO-001', period: 'Inscription', installmentNumber: 1, totalInstallments: 1, paidDate: '12/09/2026', receiptUrl: null },
+          { id: `pay-${studentId}-2`, type: 'trimestriel', status: 'COMPLETED', amountFcfa: 125000, channel: 'wave', reference: 'WAVE-DEMO-002', period: '1ère tranche', installmentNumber: 1, totalInstallments: 3, paidDate: '10/10/2026', receiptUrl: null },
+          { id: `pay-${studentId}-3`, type: 'trimestriel', status: paid ? 'COMPLETED' : 'PENDING', amountFcfa: 125000, channel: 'especes', reference: paid ? 'ESP-DEMO-003' : null, period: '2ème tranche', installmentNumber: 2, totalInstallments: 3, paidDate: paid ? '15/11/2026' : null, receiptUrl: null },
+        ]);
+      },
     },
 
     promotions: {

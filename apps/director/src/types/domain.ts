@@ -773,6 +773,20 @@ export interface AcademicYearConfig {
 }
 
 /** Traduit `Mention` (academic-service). */
+export interface StudentPayment {
+  id: string;
+  type: PaymentType | null;
+  status: string;
+  amountFcfa: number;
+  channel: PaymentChannel | null;
+  reference: string | null;
+  period: string | null;
+  installmentNumber: number;
+  totalInstallments: number;
+  paidDate: string | null;
+  receiptUrl: string | null;
+}
+
 export type Mention = 'excellent' | 'tres_bien' | 'bien' | 'assez_bien' | 'passable' | 'insuffisant';
 
 /** Traduit `PromotionResult` (academic-service) : PROMOTED, EXCEPTIONAL, RETAINED, EXCLUDED. */

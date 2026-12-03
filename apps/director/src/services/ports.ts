@@ -47,6 +47,7 @@ import type {
   LeaveRequest,
   GradeDispute,
   Notice,
+  StudentPayment,
   NoticeDestType,
   PaymentChannel,
   PaymentConfig,
@@ -594,6 +595,8 @@ export interface PaymentConfigPort {
   getPaymentRatesForStudents(studentIds: string[], classId?: string): Promise<Record<string, number>>;
   /** Synthèse de recouvrement (dû net de bourse, collecté, taux) d'un ensemble d'élèves / d'une classe. Backend : `GET /payments/stats/by-students`. */
   getClassStats(studentIds: string[], classId?: string): Promise<CollectionStats | null>;
+  /** Reçus & transactions de scolarité d'un élève (payment-service). */
+  getStudentPayments(studentId: string): Promise<StudentPayment[]>;
   /** Recouvrement GLOBAL de l'école (attendu/encaissé/reste, taux, par canal) — bilan comptable de clôture. Backend : `GET /payments/stats/{schoolId}?yearId=`. */
   getSchoolRecovery(): Promise<SchoolRecoveryStats>;
 }
