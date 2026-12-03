@@ -572,6 +572,7 @@ export function createMockServices(): Services {
           recettes: figure(42_300_000, avec(38_900_000)),
           depenses: figure(23_850_000, avec(25_100_000)),
           solde: figure(18_450_000, avec(13_800_000)),
+          resultatsDisponibles: true,
           tauxReussite: figure(78.5, avec(74.2)),
           tauxPresence: figure(93.1, avec(91.6)),
           moyenneGenerale: figure(12.4, avec(11.8)),

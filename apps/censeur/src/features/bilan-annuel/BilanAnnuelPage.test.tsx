@@ -11,6 +11,7 @@ const BILAN: BilanAnnuel = {
   recettes: { valeurActuelle: 42_300_000, valeurPrecedente: 38_900_000, variationPct: 8.7 },
   depenses: { valeurActuelle: 23_850_000, valeurPrecedente: 25_100_000, variationPct: -5 },
   solde: { valeurActuelle: 18_450_000, valeurPrecedente: 13_800_000, variationPct: 33.7 },
+  resultatsDisponibles: true,
   tauxReussite: { valeurActuelle: 78.5, valeurPrecedente: 74.2, variationPct: 5.8 },
   tauxPresence: { valeurActuelle: 93.1, valeurPrecedente: 91.6, variationPct: 1.6 },
   moyenneGenerale: { valeurActuelle: 12.4, valeurPrecedente: 11.8, variationPct: 5.1 },

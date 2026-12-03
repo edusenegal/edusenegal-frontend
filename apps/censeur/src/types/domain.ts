@@ -844,6 +844,8 @@ export interface BilanAnnuel {
   tauxPresence: AnnualFigure;
   /** Moyenne générale /20 — moyenne des moyennes annuelles des résultats calculés. */
   moyenneGenerale: AnnualFigure;
+  /** `false` tant qu'aucun résultat annuel n'est calculé (année en cours). */
+  resultatsDisponibles: boolean;
   /** Nombre de mentions obtenues (hors « Insuffisant ») — année en cours. */
   mentions: number;
   /** % de retards sur l'ensemble des pointages — année en cours. */

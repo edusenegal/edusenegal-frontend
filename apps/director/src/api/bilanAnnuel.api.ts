@@ -170,6 +170,7 @@ export function createBilanAnnuelApi(): BilanAnnuelPort {
         recettes: figure(tCur.recettes, tPrev?.recettes ?? null),
         depenses: figure(tCur.depenses, tPrev?.depenses ?? null),
         solde: figure(tCur.solde, tPrev?.solde ?? null),
+        resultatsDisponibles: flat.length > 0,
         tauxReussite: figure(tCur.tauxReussite, tPrev?.tauxReussite ?? null),
         tauxPresence: figure(tCur.tauxPresence, tPrev?.tauxPresence ?? null),
         moyenneGenerale: figure(tCur.moyenneGenerale, tPrev?.moyenneGenerale ?? null),

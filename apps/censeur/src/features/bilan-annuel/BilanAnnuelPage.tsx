@@ -168,8 +168,8 @@ function Content({ b }: { b: BilanAnnuel }) {
       {/* KPIs */}
       <div className={styles.kpis}>
         <Kpi label="Effectif" value={String(b.effectif.valeurActuelle)} unit="élèves" figure={b.effectif} lead />
-        <Kpi label="Taux de réussite" value={`${b.tauxReussite.valeurActuelle}%`} unit="tous niveaux" figure={b.tauxReussite} suffix=" pts" />
-        <Kpi label="Moyenne générale" value={b.moyenneGenerale.valeurActuelle.toFixed(1).replace('.', ',')} unit="/ 20" figure={b.moyenneGenerale} />
+        <Kpi label="Taux de réussite" value={b.resultatsDisponibles ? `${b.tauxReussite.valeurActuelle}%` : '—'} unit={b.resultatsDisponibles ? 'tous niveaux' : 'à la clôture'} figure={b.tauxReussite} suffix=" pts" />
+        <Kpi label="Moyenne générale" value={b.resultatsDisponibles ? b.moyenneGenerale.valeurActuelle.toFixed(1).replace('.', ',') : '—'} unit={b.resultatsDisponibles ? '/ 20' : 'à la clôture'} figure={b.moyenneGenerale} />
         <Kpi label="Solde" value={fmtXOF(b.solde.valeurActuelle)} figure={b.solde} />
         <Kpi label="Taux de présence" value={`${fmtPct(b.tauxPresence.valeurActuelle)}%`} unit="assiduité" figure={b.tauxPresence} suffix=" pts" />
       </div>
@@ -204,10 +204,14 @@ function Content({ b }: { b: BilanAnnuel }) {
       {/* <div className={styles.row2}>
         <div className={styles.card}>
           <div className={styles.ct}>Finances</div>
-          <div className={styles.finrow}>
-            <FinBar label="Recettes" value={b.recettes.valeurActuelle} max={Math.max(b.recettes.valeurActuelle, b.depenses.valeurActuelle, 1)} color="var(--color-success)" />
-            <FinBar label="Dépenses" value={b.depenses.valeurActuelle} max={Math.max(b.recettes.valeurActuelle, b.depenses.valeurActuelle, 1)} color="var(--color-warning)" />
-          </div>
+          {b.recettes.valeurActuelle === 0 && b.depenses.valeurActuelle === 0 ? (
+            <p className={styles.muted}>Aucune transaction enregistrée pour cette année.</p>
+          ) : (
+            <div className={styles.finrow}>
+              <FinBar label="Recettes" value={b.recettes.valeurActuelle} max={Math.max(b.recettes.valeurActuelle, b.depenses.valeurActuelle, 1)} color="var(--color-success)" />
+              <FinBar label="Dépenses" value={b.depenses.valeurActuelle} max={Math.max(b.recettes.valeurActuelle, b.depenses.valeurActuelle, 1)} color="var(--color-warning)" />
+            </div>
+          )}
           <div className={styles.soldeline}>
             <span>Solde</span>
             <b className={b.solde.valeurActuelle >= 0 ? styles.pos : styles.neg}>{fmtXOF(b.solde.valeurActuelle)}</b>
