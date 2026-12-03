@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { roleLabel } from '@/utils/roles';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Avatar, Badge, Button, Field, Input, Select, Sheet, StateView, Table, type Column, useConfirm } from '@/components/ui';
+import { Avatar, Badge, Button, Field, Input, Pager, Select, Sheet, StateView, Table, type Column, useConfirm } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
 import type { SalaryMode, StaffMember, StaffStatus } from '@/types/domain';
@@ -59,6 +59,8 @@ export default function PersonnelListPage() {
   // relit le membre dans la liste en cache, pour que le statut affiché suive
   // les mutations block/unblock sans snapshot figé.
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const PAGE_SIZE = 12;
   const detail = detailId ? (listQuery.data?.find((m) => m.id === detailId) ?? null) : null;
 
   // Rémunération de l'agent en cours d'édition — chargée à l'ouverture du popup
@@ -226,7 +228,18 @@ export default function PersonnelListPage() {
         empty={listQuery.data?.length === 0}
         emptyLabel="Aucun membre du personnel pour le moment."
       >
-        <Table columns={columns} rows={listQuery.data ?? []} rowKey={(m) => m.id} />
+        {(() => {
+          const all = listQuery.data ?? [];
+          const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+          const curPage = Math.min(page, totalPages - 1);
+          const pageRows = all.slice(curPage * PAGE_SIZE, curPage * PAGE_SIZE + PAGE_SIZE);
+          return (
+            <>
+              <Table columns={columns} rows={pageRows} rowKey={(m) => m.id} />
+              <Pager page={curPage} totalPages={totalPages} totalElements={all.length} onChange={setPage} />
+            </>
+          );
+        })()}
       </StateView>
 
       {detail ? (
