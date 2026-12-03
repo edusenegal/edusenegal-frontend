@@ -6,11 +6,21 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, Button, Card, Field, Select, Sheet, StateView, useConfirm } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
+import { toast } from '@/services/toast';
 import type { Mention } from '@/types/domain';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import { StudentEditSheet } from './StudentEditSheet';
 import { StudentGradesTab } from './StudentGradesTab';
 import styles from './StudentDetailPage.module.css';
+
+const MENTION_LABEL: Record<Mention, string> = {
+  insuffisant: 'Insuffisant',
+  passable: 'Passable',
+  assez_bien: 'Assez bien',
+  bien: 'Bien',
+  tres_bien: 'Très bien',
+  excellent: 'Excellent',
+};
 
 const STATUS_TONE = { actif: 'success', suspendu: 'danger', transfere: 'neutral' } as const;
 const STATUS_LABEL = { actif: 'Actif', suspendu: 'Suspendu', transfere: 'Transféré' } as const;
@@ -52,7 +62,11 @@ export default function StudentDetailPage() {
   }, [yearResultQuery.data]);
   const diplomaMutation = useMutation({
     mutationFn: () => academicResults.setDiploma(studentId, s?.classeId ?? '', { diplome, diplomaMention: diplome ? mention : null }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['student-year-result', studentId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['student-year-result', studentId] });
+      toast.success(diplome ? `Diplôme enregistré — mention ${MENTION_LABEL[mention]}.` : 'Enregistré — élève non diplômé (redouble).');
+    },
+    onError: (err: unknown) => toast.error(err instanceof AppError ? err.message : "Impossible d'enregistrer le diplôme. Réessayez."),
   });
 
   // Données dynamiques de la fiche (demande explicite : plus de 0 figé).
@@ -308,10 +322,30 @@ export default function StudentDetailPage() {
                           </Select>
                         </Field>
                       ) : null}
+                      {yearResultQuery.data ? (
+                        <p style={{ fontSize: 12, color: 'var(--color-text-faint)', margin: 0 }}>
+                          Dernier enregistrement :{' '}
+                          <strong>
+                            {yearResultQuery.data.diplome
+                              ? `Diplômé${yearResultQuery.data.diplomaMention ? ` · mention ${MENTION_LABEL[yearResultQuery.data.diplomaMention]}` : ''}`
+                              : 'Non diplômé (redouble)'}
+                          </strong>
+                        </p>
+                      ) : null}
                       <div>
-                        <Button variant="primary" loading={diplomaMutation.isPending} onClick={() => diplomaMutation.mutate()}>
+                        <Button
+                          variant="primary"
+                          loading={diplomaMutation.isPending}
+                          disabled={!s.classeId}
+                          onClick={() => diplomaMutation.mutate()}
+                        >
                           Enregistrer le diplôme
                         </Button>
+                        {!s.classeId ? (
+                          <p style={{ fontSize: 12, color: 'var(--color-warning)', marginTop: 6 }}>
+                            Cet élève n'est rattaché à aucune classe — impossible d'enregistrer un diplôme.
+                          </p>
+                        ) : null}
                       </div>
                     </div>
                   </Card>
