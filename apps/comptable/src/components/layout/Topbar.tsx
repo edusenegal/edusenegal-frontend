@@ -3,6 +3,7 @@ import { labelForPath } from '@/app/navigation';
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import type { School } from '@/types/domain';
 import { ThemeToggle } from './ThemeToggle';
+import { YearChip } from './YearChip';
 import { AccountMenu } from './AccountMenu';
 import styles from './Topbar.module.css';
 
@@ -33,6 +34,7 @@ export function Topbar({ school, onMenuClick }: TopbarProps) {
 
       <div className={styles.spacer} />
 
+      <YearChip />
       <NotificationsBell />
       <ThemeToggle />
       <AccountMenu />

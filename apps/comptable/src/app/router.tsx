@@ -18,6 +18,7 @@ const PaymentsPage = lazy(() => import('@/features/payments/PaymentsPage'));
 const RecouvrementPage = lazy(() => import('@/features/recouvrement/RecouvrementPage'));
 const ScholarshipsPage = lazy(() => import('@/features/scholarships/ScholarshipsPage'));
 const ProfilePage = lazy(() => import('@/features/profile/ProfilePage'));
+const ClosedYearFinancePage = lazy(() => import('@/features/closed-year/ClosedYearFinancePage'));
 const NotFoundPage = lazy(() => import('@/features/errors/NotFoundPage'));
 
 export function AppRoutes() {
@@ -41,6 +42,7 @@ export function AppRoutes() {
             <Route path="recouvrement" element={<RecouvrementPage />} />
             <Route path="bourses" element={<ScholarshipsPage />} />
             <Route path="profil" element={<ProfilePage />} />
+            <Route path="bilan-annee-cloturee" element={<ClosedYearFinancePage />} />
           </Route>
         </Route>
 
