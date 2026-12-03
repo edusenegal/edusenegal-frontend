@@ -150,7 +150,7 @@ export default function RecouvrementPage() {
             columns={classColumns}
             rows={rows}
             rowKey={(c) => c.classId}
-            onRowClick={(c) => navigate(`/classes/${c.classId}`)}
+            onRowClick={(c) => navigate(`/recouvrement/${c.classId}`)}
           />
         </Card>
       </StateView>
