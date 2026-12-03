@@ -18,6 +18,9 @@ const TYPES: CourseDocumentType[] = ['cours', 'exercice', 'corrige', 'sujet_exam
 
 interface CourseDocumentsSectionProps {
   subjectId: string;
+  /** Consultation seule : masque le formulaire de dépôt et la suppression
+   *  (le dépôt des documents de cours est à la charge des enseignants). */
+  readOnly?: boolean;
 }
 
 /**
@@ -26,7 +29,7 @@ interface CourseDocumentsSectionProps {
  * (voir `CourseDocumentsPort`), déjà pris en charge côté serveur, simplement
  * non exposé côté frontend avant cette fiche.
  */
-export function CourseDocumentsSection({ subjectId }: CourseDocumentsSectionProps) {
+export function CourseDocumentsSection({ subjectId, readOnly = false }: CourseDocumentsSectionProps) {
   const { courseDocuments } = useServices();
   const queryClient = useQueryClient();
   const confirm = useConfirm();
@@ -83,6 +86,7 @@ export function CourseDocumentsSection({ subjectId }: CourseDocumentsSectionProp
 
   return (
     <div className="flex-col gap-12">
+      {!readOnly ? (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end', padding: '10px 12px', border: '1px solid var(--color-border)', borderRadius: 10 }}>
         <Field label="Type">
           <Select value={type} onChange={(e) => setType(e.target.value as CourseDocumentType)} style={{ width: 170 }}>
@@ -106,7 +110,8 @@ export function CourseDocumentsSection({ subjectId }: CourseDocumentsSectionProp
           Déposer
         </Button>
       </div>
-      {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, margin: 0 }}>{error}</p> : null}
+      ) : null}
+      {!readOnly && error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, margin: 0 }}>{error}</p> : null}
 
       <StateView loading={list.isLoading} error={list.error} empty={list.data?.length === 0}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
@@ -135,9 +140,11 @@ export function CourseDocumentsSection({ subjectId }: CourseDocumentsSectionProp
                   <a href={doc.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, marginRight: 10 }}>
                     Télécharger
                   </a>
-                  <Button variant="ghost" size="sm" onClick={() => { void confirm({ title: 'Supprimer le document', message: 'Supprimer définitivement ce document ?', danger: true }).then((ok) => { if (ok) removeMutation.mutate(doc.id); }); }}>
-                    Supprimer
-                  </Button>
+                  {!readOnly ? (
+                    <Button variant="ghost" size="sm" onClick={() => { void confirm({ title: 'Supprimer le document', message: 'Supprimer définitivement ce document ?', danger: true }).then((ok) => { if (ok) removeMutation.mutate(doc.id); }); }}>
+                      Supprimer
+                    </Button>
+                  ) : null}
                 </td>
               </tr>
             ))}

@@ -166,8 +166,8 @@ export default function SubjectDetailPage() {
               <div className={styles.head}>
                 <h3 className={styles.sectionTitle}>Documents pédagogiques</h3>
               </div>
-              <p className={styles.hint}>Cours, exercices, corrigés, sujets d’examen, ressources pour cette matière.</p>
-              <CourseDocumentsSection subjectId={subjectId} />
+              <p className={styles.hint}>Déposés par les enseignants de la matière (cours, exercices, corrigés, sujets d’examen). Consultation seule ici.</p>
+              <CourseDocumentsSection subjectId={subjectId} readOnly />
             </div>
           </Card>
         ) : null}

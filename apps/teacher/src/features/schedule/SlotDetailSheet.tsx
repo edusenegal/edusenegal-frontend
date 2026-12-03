@@ -107,19 +107,18 @@ export function SlotDetailSheet({ slot, slotDate, onClose }: SlotDetailSheetProp
 
           {isPast ? (
             <p style={{ fontSize: 12.5, color: 'var(--color-text-muted)', margin: 0 }}>
-              Ce créneau est terminé — son contenu reste consultable mais n'est plus modifiable.
+              Ce créneau est déjà passé — vous pouvez toujours compléter la description et joindre les documents du cours.
             </p>
           ) : null}
 
           <Field label="Description / note de préparation">
-            <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} disabled={isPast} />
+            <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
           <Button
             type="button"
             variant="primary"
             size="sm"
             loading={saveDescription.isPending}
-            disabled={isPast}
             onClick={() => saveDescription.mutate(description)}
           >
             Enregistrer la description
@@ -148,7 +147,7 @@ export function SlotDetailSheet({ slot, slotDate, onClose }: SlotDetailSheetProp
               </ul>
             </StateView>
 
-            {!isPast ? (
+            {(
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
                 <Field label="Chapitre" hint="Nom du chapitre associé au fichier déposé.">
                   <Input
@@ -170,7 +169,7 @@ export function SlotDetailSheet({ slot, slotDate, onClose }: SlotDetailSheetProp
                   </Button>
                 </div>
               </div>
-            ) : null}
+            )}
           </div>
 
           {error ? <p style={{ color: 'var(--color-danger)', fontSize: 13, margin: 0 }}>{error}</p> : null}
