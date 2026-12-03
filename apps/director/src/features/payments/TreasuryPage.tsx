@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { roleLabel } from '@/utils/roles';
 import {
   Badge,
   Button,
@@ -93,6 +94,7 @@ export default function TreasuryPage() {
   const [channel, setChannel] = useState<PaymentChannel | ''>('');
   const [status, setStatus] = useState('');
   const [histPage, setHistPage] = useState(0);
+  const [entryDetail, setEntryDetail] = useState<WalletEntry | null>(null);
 
   const walletQuery = useQuery({
     queryKey: ['school-wallet', direction, channel, status, histPage],
@@ -281,7 +283,7 @@ export default function TreasuryPage() {
   ];
 
   const entryColumns: Column<WalletEntry>[] = [
-    { key: 'date', header: 'Date', render: (e) => e.date },
+    { key: 'date', header: 'Date', render: (e) => e.dateTime || e.date },
     {
       key: 'dir',
       header: 'Sens',
@@ -380,7 +382,7 @@ export default function TreasuryPage() {
                     }
                   />
                   <span>
-                    {m.prenom} {m.nom} <span className={styles.role}>— {m.role}</span>
+                    {m.prenom} {m.nom} <span className={styles.role}>— {roleLabel(m.role)}</span>
                   </span>
                 </label>
               ))}
@@ -442,7 +444,7 @@ export default function TreasuryPage() {
           emptyLabel="Aucun mouvement pour ces filtres."
           onRetry={() => walletQuery.refetch()}
         >
-          <Table columns={entryColumns} rows={wallet?.entries ?? []} rowKey={(e) => `${e.kind}-${e.id}`} />
+          <Table columns={entryColumns} rows={wallet?.entries ?? []} rowKey={(e) => `${e.kind}-${e.id}`} onRowClick={(e) => setEntryDetail(e)} />
         </StateView>
         {wallet && wallet.totalPages > 1 ? (
           <div className={styles.pager}>
@@ -557,6 +559,41 @@ export default function TreasuryPage() {
               <Input value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} placeholder="Motif du refus" />
             </Field>
           </>
+        ) : null}
+      </Sheet>
+
+      <Sheet title="Détail du mouvement" open={entryDetail != null} onClose={() => setEntryDetail(null)} width="md">
+        {entryDetail ? (
+          (() => {
+            const e = entryDetail;
+            const after = e.balanceAfterFcfa;
+            const before = after != null ? (e.direction === 'IN' ? after - e.amountFcfa : after + e.amountFcfa) : null;
+            const Line = ({ k, v }: { k: string; v: ReactNode }) => (
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--color-border)' }}>
+                <span className="text-sm text-muted">{k}</span>
+                <span className="text-body" style={{ fontWeight: 600, textAlign: 'right' }}>{v}</span>
+              </div>
+            );
+            return (
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                  <Badge tone={e.direction === 'IN' ? 'success' : 'warning'}>{e.direction === 'IN' ? 'Entrée' : 'Sortie'}</Badge>
+                  <span style={{ fontSize: 22, fontWeight: 800 }} className={e.direction === 'IN' ? styles.amountIn : styles.amountOut}>
+                    {e.direction === 'IN' ? '+' : '−'} {fmtXOF(e.amountFcfa)}
+                  </span>
+                </div>
+                <Line k="Type de mouvement" v={KIND_LABEL[e.kind]} />
+                <Line k="Libellé / motif" v={e.label || '—'} />
+                <Line k="Moyen d'encaissement" v={e.channel ? CHANNEL_LABELS[e.channel] : 'Espèces / hors canal'} />
+                <Line k="Montant" v={fmtXOF(e.amountFcfa)} />
+                <Line k="Solde avant" v={before != null ? fmtXOF(before) : '—'} />
+                <Line k="Solde après" v={after != null ? fmtXOF(after) : '—'} />
+                <Line k="Statut" v={<Badge tone={ENTRY_STATUS_TONE[e.status] ?? 'neutral'}>{ENTRY_STATUS_LABEL[e.status] ?? e.status}</Badge>} />
+                <Line k="Date et heure" v={e.dateTime || e.date || '—'} />
+                <Line k="Référence" v={e.id} />
+              </div>
+            );
+          })()
         ) : null}
       </Sheet>
 

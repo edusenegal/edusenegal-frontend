@@ -1211,6 +1211,8 @@ export interface WalletEntry {
   label: string;
   /** Date FR (JJ/MM/AAAA) ou chaîne vide. */
   date: string;
+  /** Date + heure FR (JJ/MM/AAAA HH:MM:SS) si le backend fournit l'horodatage complet. */
+  dateTime: string;
   balanceAfterFcfa: number | null;
 }
 

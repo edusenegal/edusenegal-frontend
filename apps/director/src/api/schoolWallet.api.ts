@@ -70,6 +70,15 @@ function dateFR(iso: string | null): string {
   return iso ? isoToFR(iso.slice(0, 10)) : '';
 }
 
+/** Date + heure complètes (JJ/MM/AAAA HH:MM:SS) — le backend horodate à la seconde. */
+function dateTimeFR(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return dateFR(iso);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
 function fromCashout(dto: CashoutDto): Cashout {
   return {
     id: dto.id,
@@ -119,6 +128,7 @@ export function createSchoolWalletApi(): SchoolWalletPort {
           status: e.status ?? '',
           label: e.label ?? '',
           date: dateFR(e.date),
+          dateTime: dateTimeFR(e.date),
           balanceAfterFcfa: e.balanceAfterFcfa,
         })),
         page: dto.page ?? 0,

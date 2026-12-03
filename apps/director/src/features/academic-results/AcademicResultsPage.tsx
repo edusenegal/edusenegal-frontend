@@ -914,6 +914,32 @@ export default function AcademicResultsPage() {
           </Button>
         </div>
       </Sheet>
+
+      <Sheet
+        title={assetDialog === 'stamp' ? 'Aucun tampon déposé' : 'Aucune signature déposée'}
+        open={assetDialog !== null}
+        onClose={() => setAssetDialog(null)}
+      >
+        <p>
+          {assetDialog === 'stamp'
+            ? "Aucun tampon n'est enregistré pour votre compte — vous ne pouvez pas cacheter de document tant qu'il n'est pas déposé."
+            : "Aucune signature n'est enregistrée pour votre compte — vous ne pouvez pas signer de document tant qu'elle n'est pas déposée."}
+        </p>
+        <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setAssetDialog(null);
+              navigate('/parametres');
+            }}
+          >
+            Aller dans Paramètres
+          </Button>
+          <Button variant="secondary" onClick={() => setAssetDialog(null)}>
+            Fermer
+          </Button>
+        </div>
+      </Sheet>
     </div>
   );
 }

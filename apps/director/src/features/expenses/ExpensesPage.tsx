@@ -99,6 +99,7 @@ export default function ExpensesPage() {
   // « Joindre ».
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!pendingFile || !pendingFile.type.startsWith('image/')) {
@@ -128,7 +129,8 @@ export default function ExpensesPage() {
 
   /** Dernier segment de l'URL, décodé — l'identifiant lisible du fichier dans ce prototype. */
   function attachmentName(url: string): string {
-    const last = url.split('/').pop() ?? url;
+    const path = url.split('?')[0] ?? url;
+    const last = path.split('/').pop() ?? path;
     try {
       return decodeURIComponent(last);
     } catch {
@@ -272,10 +274,12 @@ export default function ExpensesPage() {
               ) : (
                 <ul style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingLeft: 0, margin: 0, listStyle: 'none' }}>
                   {detail.piecesJointes.map((url) => (
-                    <li key={url}>
-                      <a href={url} target="_blank" rel="noreferrer" className="text-body">
+                    <li key={url} className="flex items-center gap-10">
+                      <span className="text-body" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         📎 {attachmentName(url)}
-                      </a>
+                      </span>
+                      <Button variant="ghost" size="sm" onClick={() => setPreviewUrl(url)}>Prévisualiser</Button>
+                      <a href={url} target="_blank" rel="noreferrer" download className="btn-download">Télécharger</a>
                     </li>
                   ))}
                 </ul>
@@ -318,6 +322,21 @@ export default function ExpensesPage() {
               )}
               {attachError ? <p style={{ color: 'var(--color-danger)', fontSize: 13, marginTop: 6 }}>{attachError}</p> : null}
             </div>
+          </div>
+        ) : null}
+      </Sheet>
+
+      <Sheet title="Aperçu du justificatif" open={previewUrl != null} onClose={() => setPreviewUrl(null)} width="lg">
+        {previewUrl ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(previewUrl) ? (
+              <img src={previewUrl} alt="Justificatif" style={{ maxWidth: '100%', borderRadius: 8, border: '1px solid var(--color-border)' }} />
+            ) : (
+              <iframe src={previewUrl} title="Justificatif" style={{ width: '100%', height: '70vh', border: '1px solid var(--color-border)', borderRadius: 8 }} />
+            )}
+            <a href={previewUrl} target="_blank" rel="noreferrer" download className="btn-download" style={{ alignSelf: 'flex-start' }}>
+              Télécharger
+            </a>
           </div>
         ) : null}
       </Sheet>
