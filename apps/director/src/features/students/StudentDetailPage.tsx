@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { fmtPct } from '@/utils/format';
+import { fmtPct, fmtXOF } from '@/utils/format';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Badge, Button, Card, Field, Select, Sheet, StateView, useConfirm } from '@/components/ui';
+import { Badge, Button, Card, Field, PaymentChannelIcon, Select, Sheet, StateView, useConfirm } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
 import { toast } from '@/services/toast';
-import type { Mention } from '@/types/domain';
+import type { Mention, StudentPayment } from '@/types/domain';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import { StudentEditSheet } from './StudentEditSheet';
 import { StudentGradesTab } from './StudentGradesTab';
@@ -20,6 +20,15 @@ const MENTION_LABEL: Record<Mention, string> = {
   bien: 'Bien',
   tres_bien: 'Très bien',
   excellent: 'Excellent',
+};
+
+const PAY_STATUS_LABEL: Record<string, string> = {
+  COMPLETED: 'Payé', PENDING: 'En attente', PROCESSING: 'En cours',
+  FAILED: 'Échoué', CANCELLED: 'Annulé', REFUNDED: 'Remboursé',
+};
+const PAY_STATUS_TONE: Record<string, 'success' | 'warning' | 'danger' | 'neutral'> = {
+  COMPLETED: 'success', PENDING: 'warning', PROCESSING: 'warning',
+  FAILED: 'danger', CANCELLED: 'neutral', REFUNDED: 'neutral',
 };
 
 const STATUS_TONE = { actif: 'success', suspendu: 'danger', transfere: 'neutral' } as const;
@@ -82,6 +91,12 @@ export default function StudentDetailPage() {
     queryKey: ['student-average', studentId, s?.classeId ?? ''],
     queryFn: () => academicResults.getStudentAverage(studentId, s?.classeId ?? ''),
     enabled: !!s?.classeId,
+  });
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const paymentsQuery = useQuery({
+    queryKey: ['student-payments', studentId],
+    queryFn: () => paymentConfig.getStudentPayments(studentId),
+    enabled: !!s,
   });
   const rateQuery = useQuery({
     queryKey: ['student-rate', studentId, s?.classeId ?? ''],
@@ -350,6 +365,46 @@ export default function StudentDetailPage() {
                     </div>
                   </Card>
                 ) : null}
+
+                <Card>
+                  <div className={styles.body}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                      <strong>Reçus &amp; paiements</strong>
+                    </div>
+                    <StateView
+                      loading={paymentsQuery.isLoading}
+                      error={paymentsQuery.error ? 'Paiements indisponibles.' : null}
+                      empty={(paymentsQuery.data ?? []).length === 0}
+                      emptyLabel="Aucun paiement enregistré."
+                    >
+                      <div>
+                        {(paymentsQuery.data ?? []).map((pmt: StudentPayment, i) => (
+                          <div
+                            key={pmt.id}
+                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: i === 0 ? 'none' : '1px solid var(--color-border)' }}
+                          >
+                            <PaymentChannelIcon channel={pmt.channel} size={28} />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontWeight: 600 }}>{pmt.period ?? '—'}</div>
+                              <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                                {pmt.paidDate ? `Payé le ${pmt.paidDate}` : 'Non réglé'}
+                                {pmt.reference ? ` · ${pmt.reference}` : ''}
+                              </div>
+                            </div>
+                            <div style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtXOF(pmt.amountFcfa)}</div>
+                            <Badge tone={PAY_STATUS_TONE[pmt.status] ?? 'neutral'}>{PAY_STATUS_LABEL[pmt.status] ?? pmt.status}</Badge>
+                            {pmt.receiptUrl ? (
+                              <Button variant="ghost" size="sm" onClick={() => setReceiptUrl(pmt.receiptUrl)}>
+                                Reçu
+                              </Button>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+                    </StateView>
+                  </div>
+                </Card>
+
                 <Card>
                   <div className={styles.body}>
                     <div className={styles.rows}>
@@ -411,6 +466,21 @@ export default function StudentDetailPage() {
           </Select>
         </Field>
         {assignError ? <p className="form-error">{assignError}</p> : null}
+      </Sheet>
+
+      <Sheet title="Reçu de paiement" open={receiptUrl != null} onClose={() => setReceiptUrl(null)} width="lg">
+        {receiptUrl ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(receiptUrl) ? (
+              <img src={receiptUrl} alt="Reçu" style={{ maxWidth: '100%', borderRadius: 8, border: '1px solid var(--color-border)' }} />
+            ) : (
+              <iframe src={receiptUrl} title="Reçu" style={{ width: '100%', height: '70vh', border: '1px solid var(--color-border)', borderRadius: 8 }} />
+            )}
+            <a href={receiptUrl} target="_blank" rel="noreferrer" download className="btn-download" style={{ alignSelf: 'flex-start' }}>
+              Télécharger
+            </a>
+          </div>
+        ) : null}
       </Sheet>
     </div>
   );
