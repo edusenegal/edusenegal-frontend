@@ -1271,4 +1271,6 @@ export interface Cashout {
 
 export interface CashoutValidators {
   validatorIds: string[];
+  /** Seuil (FCFA) au-dessus duquel la validation est requise. null = toujours valider. */
+  thresholdFcfa: number | null;
 }

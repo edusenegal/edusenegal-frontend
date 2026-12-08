@@ -128,11 +128,15 @@ export default function TreasuryPage() {
 
   // ── Validateurs ──
   const [validatorIds, setValidatorIds] = useState<Set<string>>(new Set());
+  const [threshold, setThreshold] = useState<string>('');
   useEffect(() => {
-    if (validatorsQuery.data) setValidatorIds(new Set(validatorsQuery.data.validatorIds));
+    if (validatorsQuery.data) {
+      setValidatorIds(new Set(validatorsQuery.data.validatorIds));
+      setThreshold(validatorsQuery.data.thresholdFcfa != null ? String(validatorsQuery.data.thresholdFcfa) : '');
+    }
   }, [validatorsQuery.data]);
   const saveValidators = useMutation({
-    mutationFn: () => schoolWallet.saveValidators([...validatorIds]),
+    mutationFn: () => schoolWallet.saveValidators([...validatorIds], threshold.trim() ? Number(threshold) : null),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cashout-validators'] });
       pushToast('success', 'Validateurs enregistrés.');
@@ -362,9 +366,18 @@ export default function TreasuryPage() {
             }
           />
           <p className={styles.hint}>
-            Chaque sortie (cashout ou paiement marchand) exige le code SMS de <strong>tous</strong> les validateurs
-            cochés. Le comptable doit en faire partie.
+            Au-dessus du <strong>seuil</strong>, chaque sortie (cashout ou paiement marchand) exige le code SMS de
+            <strong> tous</strong> les validateurs cochés (dont le directeur), qui voient les détails. En dessous,
+            le comptable exécute directement. Seuil vide = validation toujours requise. Le comptable doit faire partie des validateurs.
           </p>
+          <Field label="Seuil de validation (FCFA)">
+            <Input
+              inputMode="numeric"
+              value={threshold}
+              onChange={(e) => setThreshold(e.target.value.replace(/\D/g, ''))}
+              placeholder="ex. 500000 — vide = toujours valider"
+            />
+          </Field>
           <StateView loading={staffQuery.isLoading} error={staffQuery.error ? 'Personnel indisponible' : null} empty={(staffQuery.data ?? []).length === 0} emptyLabel="Aucun membre du personnel.">
             <div className={styles.validators}>
               {(staffQuery.data ?? []).map((m) => (

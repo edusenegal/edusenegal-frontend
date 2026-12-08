@@ -140,19 +140,19 @@ export function createSchoolWalletApi(): SchoolWalletPort {
 
     async getValidators(): Promise<CashoutValidators> {
       const { schoolId } = sessionContext();
-      const dto = await request<{ validatorIds: string[] | null }>(
+      const dto = await request<{ validatorIds: string[] | null; thresholdFcfa: number | null }>(
         `/api/v1/payments/cashouts/config?schoolId=${encodeURIComponent(schoolId)}`,
       );
-      return { validatorIds: dto.validatorIds ?? [] };
+      return { validatorIds: dto.validatorIds ?? [], thresholdFcfa: dto.thresholdFcfa ?? null };
     },
 
-    async saveValidators(validatorIds): Promise<CashoutValidators> {
+    async saveValidators(validatorIds, thresholdFcfa): Promise<CashoutValidators> {
       const { schoolId } = sessionContext();
-      const dto = await request<{ validatorIds: string[] | null }>('/api/v1/payments/cashouts/config', {
+      const dto = await request<{ validatorIds: string[] | null; thresholdFcfa: number | null }>('/api/v1/payments/cashouts/config', {
         method: 'PUT',
-        body: { schoolId, validatorIds },
+        body: { schoolId, validatorIds, thresholdFcfa },
       });
-      return { validatorIds: dto.validatorIds ?? [] };
+      return { validatorIds: dto.validatorIds ?? [], thresholdFcfa: dto.thresholdFcfa ?? null };
     },
 
     async listCashouts(status): Promise<Cashout[]> {

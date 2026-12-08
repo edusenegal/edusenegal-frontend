@@ -8,6 +8,7 @@ import type { StaffStatus } from '@/types/domain';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import styles from './TeacherDetailPage.module.css';
 import { RemunerationTab } from './RemunerationTab';
+import { AdminResetPasswordSheet } from '@/features/auth/AdminResetPasswordSheet';
 import { AbsencesTab } from './AbsencesTab';
 import { ScheduleTab } from './ScheduleTab';
 
@@ -26,6 +27,7 @@ export default function TeacherDetailPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const [tab, setTab] = useState<Tab>('profil');
+  const [pwdResetOpen, setPwdResetOpen] = useState(false);
   const [classToAdd, setClassToAdd] = useState('');
 
   const teacherQuery = useQuery({ queryKey: ['teacher', teacherId], queryFn: () => teachers.get(teacherId) });
@@ -84,6 +86,17 @@ export default function TeacherDetailPage() {
       <PageHeader
         title={t?.nom ?? '…'}
         subtitle={t ? `${(subjectNames(t.subjectIds, subjectList.data)) || 'Aucune matière'} · ${t.classes.join(', ') || 'Aucune classe'}` : undefined}
+        action={
+          <Button variant="secondary" onClick={() => setPwdResetOpen(true)} disabled={!t}>
+            🔑 Mot de passe
+          </Button>
+        }
+      />
+      <AdminResetPasswordSheet
+        open={pwdResetOpen}
+        onClose={() => setPwdResetOpen(false)}
+        userId={teacherId}
+        userName={t?.nom}
       />
 
       <StateView loading={teacherQuery.isLoading} error={teacherQuery.error}>

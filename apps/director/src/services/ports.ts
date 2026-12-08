@@ -1053,7 +1053,7 @@ export interface SchoolWalletPort {
     size?: number;
   }): Promise<SchoolWallet>;
   getValidators(): Promise<CashoutValidators>;
-  saveValidators(validatorIds: string[]): Promise<CashoutValidators>;
+  saveValidators(validatorIds: string[], thresholdFcfa: number | null): Promise<CashoutValidators>;
   listCashouts(status?: CashoutStatus): Promise<Cashout[]>;
   requestCashout(input: {
     amountFcfa: number;

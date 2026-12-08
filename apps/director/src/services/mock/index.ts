@@ -1036,10 +1036,10 @@ export function createMockServices(): Services {
         return respond({ balanceFcfa: 1_250_000, totalIncomesFcfa: 1_850_000, totalExpensesFcfa: 600_000, entries: [], page: 0, size: 20, totalEntries: 0, totalPages: 0 });
       },
       async getValidators() {
-        return respond({ validatorIds: [] });
+        return respond({ validatorIds: [], thresholdFcfa: null });
       },
-      async saveValidators(validatorIds: string[]) {
-        return respond({ validatorIds });
+      async saveValidators(validatorIds: string[], thresholdFcfa: number | null) {
+        return respond({ validatorIds, thresholdFcfa });
       },
       async listCashouts() {
         return respond([]);

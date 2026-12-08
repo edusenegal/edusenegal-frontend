@@ -10,6 +10,7 @@ import { toast } from '@/services/toast';
 import type { Mention, StudentPayment } from '@/types/domain';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import { StudentEditSheet } from './StudentEditSheet';
+import { AdminResetPasswordSheet } from '@/features/auth/AdminResetPasswordSheet';
 import { StudentGradesTab } from './StudentGradesTab';
 import styles from './StudentDetailPage.module.css';
 
@@ -41,6 +42,7 @@ export default function StudentDetailPage() {
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const [editOpen, setEditOpen] = useState(false);
+  const [pwdResetOpen, setPwdResetOpen] = useState(false);
   const [tab, setTab] = useState<'infos' | 'notes'>('infos');
   // Assignation de classe (nouvelle demande direction) — un élève créé sans
   // classe depuis la liste « Élèves » (voir `StudentFormSheet`) se la voit
@@ -263,6 +265,9 @@ export default function StudentDetailPage() {
             <Button variant="secondary" onClick={() => setEditOpen(true)} disabled={!s}>
               ✎ Modifier
             </Button>
+            <Button variant="secondary" onClick={() => setPwdResetOpen(true)} disabled={!s}>
+              🔑 Mot de passe
+            </Button>
             <Button
               variant="secondary"
               onClick={onToggleBlock}
@@ -438,6 +443,7 @@ export default function StudentDetailPage() {
       </StateView>
 
       <StudentEditSheet open={editOpen} onClose={() => setEditOpen(false)} student={s ?? null} />
+      <AdminResetPasswordSheet open={pwdResetOpen} onClose={() => setPwdResetOpen(false)} userId={studentId} userName={s ? `${s.prenom} ${s.nom}` : undefined} />
 
       <Sheet
         title="Assigner une classe"
