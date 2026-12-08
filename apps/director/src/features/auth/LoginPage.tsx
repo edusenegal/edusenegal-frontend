@@ -8,6 +8,7 @@ import { AppError } from '@/services/errors';
 import { AlertDialog } from '@/components/ui/AlertDialog/AlertDialog';
 import styles from './LoginPage.module.css';
 import { AuthIcon, type IconName } from './authIcons';
+// [reset self-service désactivé] import { ForgotPasswordFlow } from './ForgotPasswordFlow';
 
 /* Configuration du rôle — DIRECTION (thème bleu nuit). */
 const ROLE = {
@@ -42,7 +43,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [accessDenied, setAccessDenied] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
-  const [forgot, setForgot] = useState(false);
+  // [reset désactivé] const [forgot, setForgot] = useState(false);
 
   const mutation = useMutation({
     mutationFn: () => auth.login(email, password, loginByPhone),
@@ -168,9 +169,11 @@ export default function LoginPage() {
               {mutation.isPending ? 'Connexion…' : '→ Se connecter'}
             </button>
 
+            {/* [Reset self-service désactivé — seul le reset direct par un admin (directeur/censeur) reste actif]
             <button type="button" className={styles.forgot} onClick={() => setForgot(true)}>
               Mot de passe oublié ?
             </button>
+            */}
           </form>
 
           <div className={styles.footer}>
@@ -195,9 +198,11 @@ export default function LoginPage() {
         </p>
       </Sheet>
 
+      {/* [Reset self-service désactivé]
       <Sheet title="Mot de passe oublié" open={forgot} onClose={() => setForgot(false)}>
-        <p>Pour réinitialiser votre mot de passe, rapprochez-vous de l’administration de votre établissement.</p>
+        <ForgotPasswordFlow onClose={() => setForgot(false)} />
       </Sheet>
+      */}
     </div>
   );
 }

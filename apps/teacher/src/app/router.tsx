@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { StateView } from '@/components/ui';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
 import LoginPage from '@/features/auth/LoginPage';
+// [reset désactivé] import ResetPasswordPage from '@/features/auth/ResetPasswordPage';
 
 const SchoolSelectionPage = lazy(() => import('@/features/auth/SchoolSelectionPage'));
 
@@ -38,6 +39,7 @@ export function AppRoutes() {
     <Suspense fallback={<StateView loading />}>
       <Routes>
         <Route path="/connexion" element={<LoginPage />} />
+        {/* [reset désactivé] <Route path="/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} /> */}
 
         <Route element={<ProtectedRoute />}>
           <Route path="choix-ecole" element={<SchoolSelectionPage />} />
