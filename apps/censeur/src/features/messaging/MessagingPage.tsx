@@ -95,7 +95,10 @@ function fmtTime(iso: string): string {
 
 async function fetchGroups(): Promise<Group[]> {
   const { schoolId } = sessionContext();
-  const dtos = await request<DtoGroup[]>('/api/v1/groups/my', { query: { schoolId } });
+  const data = await request<DtoGroup[]>('/api/v1/groups/my', { query: { schoolId } });
+  // Réponse défensive : un corps vide/objet (repli backend) ne doit pas faire
+  // planter la page via `.filter`. On ramène à un tableau.
+  const dtos = Array.isArray(data) ? data : [];
   return dtos
     .filter((d) => !d.archived)
     .map((d) => ({ id: d.id, nom: d.name, nonLus: d.unreadCount, jeSuisAdmin: d.admin, bloque: d.blocked ?? false }));

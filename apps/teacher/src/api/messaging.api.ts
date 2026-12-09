@@ -77,7 +77,10 @@ export function createMessagingApi(): MessagingPort {
           ),
         ),
       );
-      const dtos = await request<DiscussionGroupResponseDto[]>('/api/v1/groups/my', { query: { schoolId } });
+      const data = await request<DiscussionGroupResponseDto[]>('/api/v1/groups/my', { query: { schoolId } });
+      // Défensif : un corps vide/objet (repli backend) ne doit pas casser la
+      // page messagerie via `.map`.
+      const dtos = Array.isArray(data) ? data : [];
       return dtos.map(fromGroupResponse);
     },
 

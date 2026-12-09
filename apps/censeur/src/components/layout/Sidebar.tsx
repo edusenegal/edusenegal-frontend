@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { NAV_GROUPS } from '@/app/navigation';
 import { NavIcon } from '@/components/icons/NavIcon';
+import { useUnreadMessages } from '@/features/messaging/useUnreadMessages';
 import type { School } from '@/types/domain';
 import styles from './Sidebar.module.css';
 
@@ -19,6 +20,7 @@ interface SidebarProps {
  */
 export function Sidebar({ school, mobileOpen, onNavigate }: SidebarProps) {
   const [logoFailed, setLogoFailed] = useState(false);
+  const unreadMessages = useUnreadMessages();
 
   return (
     <>
@@ -57,8 +59,31 @@ export function Sidebar({ school, mobileOpen, onNavigate }: SidebarProps) {
                   title={item.label}
                   className={({ isActive }) => [styles.link, isActive ? styles.active : ''].join(' ')}
                 >
-                  <span className={styles.icon}>
+                  <span className={styles.icon} style={{ position: 'relative' }}>
                     <NavIcon name={item.icon} />
+                    {item.to === '/messagerie' && unreadMessages > 0 ? (
+                      <span
+                        aria-label={`${unreadMessages} message(s) non lu(s)`}
+                        style={{
+                          position: 'absolute',
+                          top: -6,
+                          right: -8,
+                          minWidth: 16,
+                          height: 16,
+                          padding: '0 4px',
+                          borderRadius: 8,
+                          background: '#e5484d',
+                          color: '#fff',
+                          fontSize: 10,
+                          fontWeight: 700,
+                          lineHeight: '16px',
+                          textAlign: 'center',
+                          boxSizing: 'border-box',
+                        }}
+                      >
+                        {unreadMessages > 99 ? '99+' : unreadMessages}
+                      </span>
+                    ) : null}
                   </span>
                   <span className={styles.label}>{item.label}</span>
                 </NavLink>
