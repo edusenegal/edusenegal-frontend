@@ -43,7 +43,7 @@ export default function StudentDetailPage() {
   const confirm = useConfirm();
   const [editOpen, setEditOpen] = useState(false);
   const [pwdResetOpen, setPwdResetOpen] = useState(false);
-  const [tab, setTab] = useState<'infos' | 'notes'>('infos');
+  const [tab, setTab] = useState<'infos' | 'notes' | 'paiements'>('infos');
   // Assignation de classe (nouvelle demande direction) — un élève créé sans
   // classe depuis la liste « Élèves » (voir `StudentFormSheet`) se la voit
   // assigner ici, sans passer par l'assistant de transfert interne (prévu
@@ -311,10 +311,57 @@ export default function StudentDetailPage() {
               >
                 Notes
               </button>
+              <button
+                role="tab"
+                aria-selected={tab === 'paiements'}
+                className={tab === 'paiements' ? styles.tabOn : styles.tab}
+                onClick={() => setTab('paiements')}
+              >
+                Reçus &amp; paiements
+              </button>
             </div>
 
             {tab === 'notes' ? (
               <StudentGradesTab studentId={s.id} />
+            ) : tab === 'paiements' ? (
+              <Card>
+                <div className={styles.body}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                    <strong>Reçus &amp; paiements</strong>
+                  </div>
+                  <StateView
+                    loading={paymentsQuery.isLoading}
+                    error={paymentsQuery.error ? 'Paiements indisponibles.' : null}
+                    empty={(paymentsQuery.data ?? []).length === 0}
+                    emptyLabel="Aucun paiement enregistré."
+                  >
+                    <div>
+                      {(paymentsQuery.data ?? []).map((pmt: StudentPayment, i) => (
+                        <div
+                          key={pmt.id}
+                          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: i === 0 ? 'none' : '1px solid var(--color-border)' }}
+                        >
+                          <PaymentChannelIcon channel={pmt.channel} size={28} />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontWeight: 600 }}>{pmt.period ?? '—'}</div>
+                            <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
+                              {pmt.paidDate ? `Payé le ${pmt.paidDate}` : 'Non réglé'}
+                              {pmt.reference ? ` · ${pmt.reference}` : ''}
+                            </div>
+                          </div>
+                          <div style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtXOF(pmt.amountFcfa)}</div>
+                          <Badge tone={PAY_STATUS_TONE[pmt.status] ?? 'neutral'}>{PAY_STATUS_LABEL[pmt.status] ?? pmt.status}</Badge>
+                          {pmt.receiptUrl ? (
+                            <Button variant="ghost" size="sm" onClick={() => setReceiptUrl(pmt.receiptUrl)}>
+                              Reçu
+                            </Button>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  </StateView>
+                </div>
+              </Card>
             ) : (
               <>
                 {isTerminalClass ? (
@@ -370,45 +417,6 @@ export default function StudentDetailPage() {
                     </div>
                   </Card>
                 ) : null}
-
-                <Card>
-                  <div className={styles.body}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                      <strong>Reçus &amp; paiements</strong>
-                    </div>
-                    <StateView
-                      loading={paymentsQuery.isLoading}
-                      error={paymentsQuery.error ? 'Paiements indisponibles.' : null}
-                      empty={(paymentsQuery.data ?? []).length === 0}
-                      emptyLabel="Aucun paiement enregistré."
-                    >
-                      <div>
-                        {(paymentsQuery.data ?? []).map((pmt: StudentPayment, i) => (
-                          <div
-                            key={pmt.id}
-                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: i === 0 ? 'none' : '1px solid var(--color-border)' }}
-                          >
-                            <PaymentChannelIcon channel={pmt.channel} size={28} />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontWeight: 600 }}>{pmt.period ?? '—'}</div>
-                              <div style={{ fontSize: 12.5, color: 'var(--color-text-muted)' }}>
-                                {pmt.paidDate ? `Payé le ${pmt.paidDate}` : 'Non réglé'}
-                                {pmt.reference ? ` · ${pmt.reference}` : ''}
-                              </div>
-                            </div>
-                            <div style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtXOF(pmt.amountFcfa)}</div>
-                            <Badge tone={PAY_STATUS_TONE[pmt.status] ?? 'neutral'}>{PAY_STATUS_LABEL[pmt.status] ?? pmt.status}</Badge>
-                            {pmt.receiptUrl ? (
-                              <Button variant="ghost" size="sm" onClick={() => setReceiptUrl(pmt.receiptUrl)}>
-                                Reçu
-                              </Button>
-                            ) : null}
-                          </div>
-                        ))}
-                      </div>
-                    </StateView>
-                  </div>
-                </Card>
 
                 <Card>
                   <div className={styles.body}>

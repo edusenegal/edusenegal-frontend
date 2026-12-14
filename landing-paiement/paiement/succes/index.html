@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paiement réussi · SénÉtude</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'><polygon fill='%2316a34a' points='36,13 59,23 36,33 13,23'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+  :root{
+    --bg:#f6f7f8; --surface:#ffffff; --border:#e2e6ea; --fg:#1b1f24; --muted:#5d6472;
+    --tile:#f1f4f6; --accent:#16a34a; --accent-bg:#e7f6ed;
+    --fh:"Space Grotesk",system-ui,sans-serif; --fb:"Inter",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#111418; --surface:#1a1e24; --border:#2b313b; --fg:#eceef2; --muted:#9aa2af;
+    --tile:#15191f; --accent:#34d399; --accent-bg:#13271d; color-scheme:dark;
+  }}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--bg); color:var(--fg); font-family:var(--fb); font-size:16px; line-height:1.6;
+    display:flex; align-items:center; justify-content:center;
+    padding:max(16px,env(safe-area-inset-left,0)) 16px calc(2rem + env(safe-area-inset-bottom,0));}
+  .brand{display:inline-flex; align-items:center; gap:.5em; justify-content:center; margin-bottom:1.6rem}
+  .brand svg{width:30px;height:30px;color:var(--accent)}
+  .brand .wm{font-family:var(--fh); font-weight:700; font-size:1.3rem; letter-spacing:-.02em; color:var(--fg)}
+  .brand .wm i{font-style:normal; color:var(--accent)}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:22px;
+    padding:2.4rem 1.8rem; max-width:420px; width:100%; text-align:center;
+    box-shadow:0 10px 40px rgba(15,27,45,.06)}
+  .badge{width:84px;height:84px;border-radius:50%;background:var(--accent-bg);
+    display:grid;place-items:center;margin:0 auto 1.4rem}
+  .badge svg{width:44px;height:44px;color:var(--accent)}
+  .badge svg path{stroke-dasharray:48;stroke-dashoffset:48;animation:draw .5s .15s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  h1{font-family:var(--fh); font-weight:600; font-size:1.55rem; margin:0 0 .5rem; letter-spacing:-.01em}
+  p.lead{color:var(--muted); margin:0 0 1.6rem}
+  .ref{background:var(--tile); border:1px solid var(--border); border-radius:12px; padding:.75rem 1rem;
+    margin:0 0 1.6rem; font-size:.82rem; color:var(--muted); word-break:break-all}
+  .ref b{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.2rem}
+  .ref code{font-family:ui-monospace,"SF Mono",Menlo,monospace; color:var(--fg); font-size:.86rem}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:.5em; width:100%;
+    font:inherit; font-weight:600; font-size:.98rem; color:#fff; background:var(--accent);
+    border:0; border-radius:12px; padding:.85rem 1rem; cursor:pointer; text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .hint{color:var(--muted); font-size:.82rem; margin:1rem 0 0}
+</style>
+</head>
+<body>
+  <main class="card" role="status" aria-live="polite">
+    <div class="brand"><svg viewBox="0 0 72 72" aria-hidden="true"><polygon fill="currentColor" points="36,13 59,23 36,33 13,23"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M25 29v5q0 4 11 4q11 0 11-4v-5"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M19 57v-9a6 6 0 0 1 12 0v9 M30.5 57v-9a6 6 0 0 1 12 0v9 M42 57v-9a6 6 0 0 1 12 0v9"/><line x1="15" y1="57" x2="58" y2="57" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span class="wm">Sén<i>É</i>tude</span></div>
+    <div class="badge"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Paiement confirmé</h1>
+    <p class="lead">Ton paiement de scolarité a bien été reçu. Un reçu est disponible dans l'application.</p>
+    <div class="ref" id="ref" hidden><b>Référence de transaction</b><code id="tx"></code></div>
+    <a class="btn" id="back" href="#">Retour à l'application</a>
+    <p class="hint">Tu peux fermer cette page et revenir à l'application&nbsp;SénÉtude&nbsp;: ton solde s'y met à jour automatiquement.</p>
+  </main>
+<script>
+  (function(){
+    var p = new URLSearchParams(location.search);
+    var tx = p.get('tx') || p.get('transaction_id') || p.get('order_id');
+    if (tx) { document.getElementById('tx').textContent = tx; document.getElementById('ref').hidden = false; }
+    var back = document.getElementById('back');
+    var ret = p.get('return') || p.get('return_url');
+    if (ret && /^https?:|^[a-z][a-z0-9+.-]*:\/\//i.test(ret)) { back.href = ret; }
+    else { back.addEventListener('click', function(e){ e.preventDefault(); window.close(); }); }
+  })();
+</script>
+</body>
+</html>
