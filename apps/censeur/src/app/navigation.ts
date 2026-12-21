@@ -32,6 +32,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: '/enseignants', label: 'Enseignants', icon: 'user-square' },
       { to: '/eleves', label: 'Élèves', icon: 'graduation' },
       { to: '/presence', label: 'Présence & absences', icon: 'calendar-check' },
+      { to: '/cahier-de-texte', label: 'Cahier de texte', icon: 'book' },
       { to: '/matieres', label: 'Matières', icon: 'book' },
       { to: '/salles', label: 'Salles de classe', icon: 'building' },
       { to: '/resultats', label: 'Résultats & bulletins', icon: 'calculator' },

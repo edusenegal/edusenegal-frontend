@@ -29,7 +29,10 @@
   gap: 2px;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: var(--brand-primary-soft);
+  /* Teinte de marche RELATIVE à la surface (et non `--brand-primary-soft`, qui
+     reste clair en thème sombre) : le fond suit donc le thème — clair en mode
+     jour, sombre en mode nuit — et le texte `--color-text` garde son contraste. */
+  background: color-mix(in srgb, var(--brand-primary) 12%, var(--color-surface));
   border: 1px solid color-mix(in srgb, var(--brand-primary) 30%, transparent);
 }
 
@@ -49,6 +52,7 @@
 
 .matiere {
   font-size: var(--text-xs);
+  color: var(--color-text);
 }
 
 .salle {
@@ -76,10 +80,16 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-primary) 40%, transparent);
 }
 
+/* Séance passée : fond neutre + libellés atténués MAIS lisibles. On ne baisse
+   plus l'opacité (elle écrasait le contraste en thème sombre, rendant le
+   créneau illisible). */
 .past {
   background: var(--color-surface-muted);
   border-style: dashed;
-  opacity: 0.55;
+}
+
+.past .matiere {
+  color: var(--color-text-muted);
 }
 
 .pastTag {

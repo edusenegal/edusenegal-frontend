@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { BulletinPaie } from './BulletinPaie';
+import { printHtml } from '@/utils/print';
 import {
   Badge,
   Button,
@@ -91,6 +93,8 @@ interface LineDraft {
   heuresTravaillees: string;
   modePaiement: PaymentChannel;
   destinationPaiement: string;
+  soumisCotisations: boolean;
+  nombreParts: string;
 }
 
 function defaultDraft(staff: PayrollStaffMember): LineDraft {
@@ -100,12 +104,18 @@ function defaultDraft(staff: PayrollStaffMember): LineDraft {
     heuresTravaillees: '',
     modePaiement: 'especes',
     destinationPaiement: staff.tel ?? '',
+    soumisCotisations: false,
+    nombreParts: '1',
   };
 }
 
 export default function SalaryPaymentsPage() {
-  const { salaryPayments, ledger } = useServices();
+  const { salaryPayments, ledger, school } = useServices();
   const queryClient = useQueryClient();
+
+  const schoolQuery = useQuery({ queryKey: ['school'], queryFn: () => school.getSchool() });
+  const bulletinRef = useRef<HTMLDivElement>(null);
+  const [viewSlip, setViewSlip] = useState<SalarySlip | null>(null);
 
   const [view, setView] = useState<'demandes' | 'bulletins'>('demandes');
   const [tab, setTab] = useState<SalaryRequestStatus | 'tous'>('tous');
@@ -164,6 +174,8 @@ export default function SalaryPaymentsPage() {
         heuresTravaillees: patch.heuresTravaillees ?? base.heuresTravaillees,
         modePaiement: patch.modePaiement ?? base.modePaiement,
         destinationPaiement: patch.destinationPaiement ?? base.destinationPaiement,
+        soumisCotisations: patch.soumisCotisations ?? base.soumisCotisations,
+        nombreParts: patch.nombreParts ?? base.nombreParts,
       };
       return { ...prev, [staffId]: merged };
     });
@@ -187,6 +199,8 @@ export default function SalaryPaymentsPage() {
             heuresTravaillees: s.salaryMode === 'par_heure' ? Number(d.heuresTravaillees) : undefined,
             modePaiement: d.modePaiement,
             destinationPaiement: isWaveOrOm ? d.destinationPaiement || undefined : undefined,
+            soumisCotisations: d.soumisCotisations,
+            nombreParts: d.soumisCotisations ? Number(d.nombreParts) || 1 : undefined,
           };
         }),
       });
@@ -363,14 +377,19 @@ export default function SalaryPaymentsPage() {
                       <strong>{p.periode}</strong> — {fmtXOF(p.montantBrut)} ({p.payeurEtat ? 'payé par l’État' : 'payé par l’école'}),
                       généré le {p.dateGeneration}
                     </span>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      loading={downloadPayslipMutation.isPending && downloadPayslipMutation.variables === p}
-                      onClick={() => downloadPayslipMutation.mutate(p)}
-                    >
-                      Télécharger
-                    </Button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <Button variant="ghost" size="sm" onClick={() => setViewSlip(p)}>
+                        Voir le bulletin
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        loading={downloadPayslipMutation.isPending && downloadPayslipMutation.variables === p}
+                        onClick={() => downloadPayslipMutation.mutate(p)}
+                      >
+                        Télécharger
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -478,6 +497,31 @@ export default function SalaryPaymentsPage() {
                           />
                         </Field>
                       ) : null}
+                      <div style={{ flexBasis: '100%', display: 'flex', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginTop: 2 }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+                          <input
+                            type="checkbox"
+                            checked={d.soumisCotisations}
+                            onChange={(e) => patchDraft(s.id, staff.data ?? [], { soumisCotisations: e.target.checked })}
+                          />
+                          Soumis aux cotisations (IPRES / IR / TRIMF)
+                        </label>
+                        {d.soumisCotisations ? (
+                          <Field label="Nombre de parts" hint="Charges de famille (IR).">
+                            <Input
+                              type="number"
+                              min={1}
+                              step={0.5}
+                              value={d.nombreParts}
+                              onChange={(e) => patchDraft(s.id, staff.data ?? [], { nombreParts: e.target.value })}
+                            />
+                          </Field>
+                        ) : (
+                          <span className="text-muted" style={{ fontSize: 12 }}>
+                            Vacataire — payé net, sans retenue.
+                          </span>
+                        )}
+                      </div>
                     </div>
                   ) : null}
                 </div>
@@ -589,6 +633,26 @@ export default function SalaryPaymentsPage() {
                 </ul>
               </div>
             ) : null}
+          </div>
+        ) : null}
+      </Sheet>
+
+      {/* ── Bulletin de paie (rendu + impression) ────────────────────── */}
+      <Sheet title="Bulletin de paie" open={viewSlip != null} onClose={() => setViewSlip(null)} width="lg">
+        {viewSlip ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  printHtml(`Bulletin de paie — ${viewSlip.teacherNom}`, bulletinRef.current?.outerHTML ?? '')
+                }
+              >
+                Imprimer / PDF
+              </Button>
+            </div>
+            <BulletinPaie ref={bulletinRef} school={schoolQuery.data ?? null} slip={viewSlip} />
           </div>
         ) : null}
       </Sheet>

@@ -8,6 +8,7 @@
  * d'une branche à l'autre.
  */
 
+import type { CahierEntry } from '@/types/cahier';
 import type {
   AbsenceRequestSummary,
   AbsenceReviewStatus,
@@ -861,7 +862,17 @@ export interface RoomsPort {
   }): Promise<RoomAvailability[]>;
 }
 
+export interface CahierPort {
+  /** Séances du cahier de texte d'une classe (toutes matières). */
+  listByClass(classId: string): Promise<CahierEntry[]>;
+  /** Visa : VISE (verrouille) ou OBSERVATION (renvoie en correction). */
+  visa(id: string, status: 'VISE' | 'OBSERVATION', observation?: string): Promise<CahierEntry>;
+  /** Registre officiel : séances de l'école sur [from, to] (ISO), toutes classes ou une seule. */
+  listRegister(from: string, to: string, classId?: string): Promise<CahierEntry[]>;
+}
+
 export interface Services {
+  cahier: CahierPort;
   auth: AuthPort;
   school: SchoolPort;
   dashboard: DashboardPort;

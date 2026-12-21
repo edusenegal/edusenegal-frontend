@@ -397,6 +397,17 @@ export function createMockServices(): Services {
   }
 
   return {
+    cahier: {
+      async listByClass() {
+        return [];
+      },
+      async visa() {
+        throw new Error('mock: visa cahier non implémenté');
+      },
+      async listRegister() {
+        return [];
+      },
+    },
     auth: {
       async login(identifier: string, password: string, _loginByPhone: boolean): Promise<DirectorProfile> {
         if (!identifier.trim() || password.length < 4) {

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Avatar, Badge, Button, Field, Input, Pager, Select, Sheet, StateView, Table, type Column, useConfirm } from '@/components/ui';
 import { useServices } from '@/hooks/useServices';
+import { AdminResetPasswordSheet } from '@/features/auth/AdminResetPasswordSheet';
 import { AppError } from '@/services/errors';
 import type { SalaryMode, StaffMember, StaffStatus } from '@/types/domain';
 
@@ -59,6 +60,7 @@ export default function PersonnelListPage() {
   // relit le membre dans la liste en cache, pour que le statut affiché suive
   // les mutations block/unblock sans snapshot figé.
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [pwdResetStaff, setPwdResetStaff] = useState<StaffMember | null>(null);
   const [page, setPage] = useState(0);
   const PAGE_SIZE = 12;
   const detail = detailId ? (listQuery.data?.find((m) => m.id === detailId) ?? null) : null;
@@ -195,6 +197,9 @@ export default function PersonnelListPage() {
       header: '',
       render: (m) => (
         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+          <Button variant="ghost" size="sm" onClick={() => setPwdResetStaff(m)}>
+            🔑 Mot de passe
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => openEdit(m)}>
             Modifier
           </Button>
@@ -241,6 +246,13 @@ export default function PersonnelListPage() {
           );
         })()}
       </StateView>
+
+      <AdminResetPasswordSheet
+        open={pwdResetStaff != null}
+        onClose={() => setPwdResetStaff(null)}
+        userId={pwdResetStaff?.id ?? ''}
+        userName={pwdResetStaff ? `${pwdResetStaff.prenom} ${pwdResetStaff.nom}` : undefined}
+      />
 
       {detail ? (
         <Sheet

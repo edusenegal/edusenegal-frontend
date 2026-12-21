@@ -772,6 +772,10 @@ export interface SalaryLineInputDto {
   workedHours?: number;
   paymentMethod?: ApiPaymentChannel;
   payoutDestination?: string;
+  /** Agent déclaré (IPRES/IR/TRIMF) ? false = payé net (vacataire). Défaut false côté backend. */
+  soumisCotisations?: boolean;
+  /** Nombre de parts (charges de famille) pour l'IR. Défaut 1 côté backend. */
+  nombreParts?: number;
 }
 
 /** POST /api/v1/accounting/salary-requests */
@@ -847,6 +851,13 @@ export interface PayslipResponseDto {
   periodLabel: string;
   salaryMode: ApiSalaryMode;
   grossAmountFcfa: number;
+  soumisCotisations: boolean | null;
+  nombreParts: number | null;
+  ipresFcfa: number | null;
+  baseImposableFcfa: number | null;
+  irFcfa: number | null;
+  trimfFcfa: number | null;
+  netAmountFcfa: number | null;
   workedDays: number | null;
   workedHours: number | null;
   unjustifiedAbsenceDays: number | null;

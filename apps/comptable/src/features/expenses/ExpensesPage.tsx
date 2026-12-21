@@ -293,27 +293,33 @@ export default function ExpensesPage() {
       />
 
       <Card padded style={{ marginTop: 12 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, alignItems: 'end' }}>
-          <Field label="Catégorie">
-            <Select
-              value={categorie}
-              onChange={(e) => { setCategorie(e.target.value as ExpenseCategory | 'toutes'); setPage(0); }}
-            >
-              <option value="toutes">Toutes catégories</option>
-              {(Object.keys(CATEGORY_LABEL) as ExpenseCategory[]).map((c) => (
-                <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Du">
-            <DateInput value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
-          </Field>
-          <Field label="Au">
-            <DateInput value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
-          </Field>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'end', flexWrap: 'wrap' }}>
+          <div style={{ flex: 1, minWidth: 180 }}>
+            <Field label="Catégorie">
+              <Select
+                value={categorie}
+                onChange={(e) => { setCategorie(e.target.value as ExpenseCategory | 'toutes'); setPage(0); }}
+              >
+                <option value="toutes">Toutes catégories</option>
+                {(Object.keys(CATEGORY_LABEL) as ExpenseCategory[]).map((c) => (
+                  <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <div style={{ minWidth: 250 }}>
+            <Field label="Période">
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <DateInput style={{ flex: 1, minWidth: 0 }} value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
+                <span style={{ color: 'var(--color-text-muted)', fontSize: 13 }}>→</span>
+                <DateInput style={{ flex: 1, minWidth: 0 }} value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
+              </div>
+            </Field>
+          </div>
           <Button
             variant="ghost"
             onClick={() => { setCategorie('toutes'); setFrom(''); setTo(''); setTab('tous'); setPage(0); }}
+            style={{ marginLeft: 'auto' }}
           >
             Réinitialiser
           </Button>

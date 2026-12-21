@@ -7,14 +7,19 @@ import { Badge, Button, Card, Input, Segmented, Select, StateView, StatTile, use
 import { useServices } from '@/hooks/useServices';
 import { StudentsTable } from '@/features/students/StudentsTable';
 import { StudentFormSheet } from '@/features/students/StudentFormSheet';
-import { MonthWeekPicker, mondayOf } from './MonthWeekPicker';
+import { MonthWeekPicker, mondayOf, addDays } from './MonthWeekPicker';
 import { PlanEventSheet } from './PlanEventSheet';
 import { ScheduleGrid } from './ScheduleGrid';
 import { ScheduleSlotSheet } from './ScheduleSlotSheet';
+import { SlotCahierVisaSheet } from './SlotCahierVisaSheet';
 import styles from './ClassDetailPage.module.css';
 import type { ScheduleSlot } from '@/types/domain';
 
 type Tab = 'stats' | 'calendrier' | 'emploi';
+
+const SLOT_DAY_INDEX: Record<ScheduleSlot['jour'], number> = {
+  Lundi: 0, Mardi: 1, Mercredi: 2, Jeudi: 3, Vendredi: 4, Samedi: 5,
+};
 
 const EVENT_TONE = {
   Devoir: 'info',
@@ -156,6 +161,10 @@ export default function ClassDetailPage() {
   const [weekStart, setWeekStart] = useState<Date>(() => mondayOf(new Date()));
   const [slotSheetOpen, setSlotSheetOpen] = useState(false);
   const [editingSlot, setEditingSlot] = useState<ScheduleSlot | null>(null);
+  // Cahier de texte d'une séance (clic sur un créneau de l'emploi du temps).
+  const [cahierSheetOpen, setCahierSheetOpen] = useState(false);
+  const [cahierSlot, setCahierSlot] = useState<ScheduleSlot | null>(null);
+  const [cahierSlotDate, setCahierSlotDate] = useState<Date | null>(null);
 
   const c = classQuery.data;
   const classTeachers = (teacherList.data ?? []).filter((t) => t.classes.includes(c?.name ?? ''));
@@ -445,12 +454,27 @@ export default function ClassDetailPage() {
                     slots={schedule.data ?? []}
                     weekStart={weekStart}
                     onSlotClick={(slot) => {
-                      if (timetableLock.data?.locked) return;
-                      setEditingSlot(slot);
-                      setSlotSheetOpen(true);
+                      // Clic sur un créneau → cahier de texte de la séance + visa
+                      // (consultable même quand l'emploi du temps est verrouillé).
+                      setCahierSlot(slot);
+                      setCahierSlotDate(addDays(weekStart, SLOT_DAY_INDEX[slot.jour]));
+                      setCahierSheetOpen(true);
                     }}
                   />
                 </StateView>
+                <SlotCahierVisaSheet
+                  open={cahierSheetOpen}
+                  onClose={() => setCahierSheetOpen(false)}
+                  classId={classId}
+                  slot={cahierSlot}
+                  slotDate={cahierSlotDate}
+                  canEditSlot={!(timetableLock.data?.locked ?? false)}
+                  onEditSlot={() => {
+                    setCahierSheetOpen(false);
+                    setEditingSlot(cahierSlot);
+                    setSlotSheetOpen(true);
+                  }}
+                />
                 <ScheduleSlotSheet
                   classId={classId}
                   classSubjects={classSubjects}

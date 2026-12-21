@@ -147,9 +147,18 @@ function fromApiPayslip(dto: PayslipResponseDto): SalarySlip {
     periode: dto.periodLabel,
     salaryMode: SALARY_MODE_FROM_API[dto.salaryMode] ?? 'fixe',
     montantBrut: dto.grossAmountFcfa,
+    soumisCotisations: dto.soumisCotisations ?? false,
+    nombreParts: dto.nombreParts,
+    ipresFcfa: dto.ipresFcfa,
+    baseImposableFcfa: dto.baseImposableFcfa,
+    irFcfa: dto.irFcfa,
+    trimfFcfa: dto.trimfFcfa,
+    netAmountFcfa: dto.netAmountFcfa,
     joursTravailles: dto.workedDays,
     heuresTravaillees: dto.workedHours,
     joursAbsenceInjustifiee: dto.unjustifiedAbsenceDays,
+    modePaiement: dto.paymentMethod ? CHANNEL_FROM_API[dto.paymentMethod] ?? null : null,
+    reference: dto.paymentReference,
     payeurEtat: dto.payerOwnership === 'PUBLIC',
     dateGeneration: dto.generatedAt ? isoToFR(dto.generatedAt.slice(0, 10)) : '—',
   };
@@ -235,6 +244,8 @@ export function createSalaryPaymentsApi(): SalaryPaymentsPort {
           workedHours: l.heuresTravaillees,
           paymentMethod: l.modePaiement ? CHANNEL_TO_API[l.modePaiement] : undefined,
           payoutDestination: l.destinationPaiement,
+          soumisCotisations: l.soumisCotisations,
+          nombreParts: l.nombreParts,
         })),
       };
       const dto = await request<SalaryPaymentRequestResponseDto>('/api/v1/accounting/salary-requests', {

@@ -89,7 +89,7 @@ function openReceipt(
   const title =
     e.kind === 'STUDENT_PAYMENT' ? 'REÇU DE PAIEMENT' : e.kind === 'CASHOUT' ? 'JUSTIFICATIF DE SORTIE' : 'JUSTIFICATIF DE DÉPENSE';
   const rows: Array<[string, string]> = [
-    ['Date', e.date || '—'],
+    ['Date', e.dateTime || e.date || '—'],
     ['Type', displayLabel(e)],
     ['Canal', channelLabel],
     ['Référence', e.reference || '—'],
@@ -273,7 +273,7 @@ export default function TreasuryPage() {
   ];
 
   const entryColumns: Column<WalletEntry>[] = [
-    { key: 'date', header: 'Date', render: (e) => e.date },
+    { key: 'date', header: 'Date', render: (e) => e.dateTime || e.date },
     { key: 'dir', header: 'Sens', render: (e) => (<Badge tone={e.direction === 'IN' ? 'success' : 'warning'}>{e.direction === 'IN' ? 'Entrée' : 'Sortie'}</Badge>) },
     { key: 'kind', header: 'Type', render: (e) => KIND_LABEL[e.kind] },
     { key: 'channel', header: 'Canal', render: (e) => (<span className={styles.channelCell}><PaymentChannelIcon channel={e.channel} size={24} />{e.channel ? CHANNEL_LABELS[e.channel] : '—'}</span>) },
@@ -463,7 +463,7 @@ export default function TreasuryPage() {
       >
         {detail ? (
           <dl className={styles.detail}>
-            <div><dt>Date</dt><dd>{detail.date || '—'}</dd></div>
+            <div><dt>Date</dt><dd>{detail.dateTime || detail.date || '—'}</dd></div>
             <div><dt>Sens</dt><dd>{detail.direction === 'IN' ? 'Entrée' : 'Sortie'}</dd></div>
             <div><dt>Type</dt><dd>{KIND_LABEL[detail.kind]}</dd></div>
             <div>

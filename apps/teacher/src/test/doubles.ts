@@ -32,6 +32,11 @@ export function createServiceDoubles(overrides: Partial<Services> = {}): Service
     subjects: {
       listMine: notStubbed('subjects.listMine'),
     },
+    cahier: {
+      listByClass: notStubbed('cahier.listByClass'),
+      upsert: notStubbed('cahier.upsert'),
+      remove: notStubbed('cahier.remove'),
+    },
     myClasses: {
       list: notStubbed('myClasses.list'),
       roster: notStubbed('myClasses.roster'),

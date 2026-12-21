@@ -1,5 +1,6 @@
 import { createAcademicResultsApi } from '@/api/academic.api';
 import { createAuthApi } from '@/api/auth.api';
+import { createCahierApi } from '@/api/cahier.api';
 import { createBilanAnnuelApi } from '@/api/bilanAnnuel.api';
 import { createExpensesApi } from '@/api/expenses.api';
 import { createGradeDisputesApi } from '@/api/gradeDisputes.api';
@@ -41,6 +42,7 @@ export function createApiServices(): Services {
   return {
     ...fallback,
     auth: createAuthApi(),
+    cahier: createCahierApi(),
     // Portage complet — voir le commentaire de `createClassesApi`.
     classes: createClassesApi(),
     students: { ...fallback.students, ...createStudentsApi() },

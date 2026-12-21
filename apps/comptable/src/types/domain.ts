@@ -158,9 +158,21 @@ export interface SalarySlip {
   periode: string; // periodLabel, ex. "Octobre 2026"
   salaryMode: SalaryMode;
   montantBrut: number; // grossAmountFcfa
+  /** Agent déclaré soumis aux cotisations (IPRES/IR/TRIMF) ; sinon payé net (vacataire). */
+  soumisCotisations: boolean;
+  /** Parts (charges de famille) retenues pour l'IR. */
+  nombreParts: number | null;
+  ipresFcfa: number | null;
+  baseImposableFcfa: number | null;
+  irFcfa: number | null;
+  trimfFcfa: number | null;
+  /** Net à payer — grossAmountFcfa si non soumis aux cotisations ou payslip ancien. */
+  netAmountFcfa: number | null;
   joursTravailles: number | null;
   heuresTravaillees: number | null;
   joursAbsenceInjustifiee: number | null;
+  modePaiement: PaymentChannel | null;
+  reference: string | null;
   /** `true` si payerOwnership === PUBLIC (État) — sinon pris en charge par l'école (payerOwnership === PRIVATE). */
   payeurEtat: boolean;
   dateGeneration: string; // dd/mm/yyyy
@@ -834,6 +846,8 @@ export interface PaymentTransaction {
   soldeAvantFcfa: number | null;
   soldeApresFcfa: number | null;
   dateCreation: string; // dd/mm/yyyy hh:mm
+  /** Référence externe (Wave/OM) pour rapprochement comptable. */
+  reference: string | null;
 }
 
 /**
@@ -856,6 +870,9 @@ export interface Paged<T> {
 /** Encaissement enrichi du nom de l'élève pour l'affichage comptable. */
 export interface IncomeRow extends CashIncomeEntry {
   studentNom: string;
+  classe: string;
+  matricule: string | null;
+  anneeScolaire: string;
 }
 
 /** Traduit `RestoTicketStatus` (payment-service) : ISSUED, REDEEMED, EXPIRED, CANCELLED. */
@@ -944,6 +961,8 @@ export interface WalletEntry {
   label: string;
   /** Date FR (JJ/MM/AAAA) ou chaîne vide. */
   date: string;
+  /** Date + heure FR (JJ/MM/AAAA HH:MM) ou chaîne vide. */
+  dateTime: string;
   /** Référence transaction Wave/OM (externalRef) — paiement élève ; null sinon. */
   reference: string | null;
   balanceBeforeFcfa: number | null;

@@ -12,6 +12,7 @@ import LoginPage from '@/features/auth/LoginPage';
  * tant qu'elle ne l'a pas ouvert.
  */
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
+const CahierRegistrePage = lazy(() => import('@/features/cahier/CahierRegistrePage'));
 const BilanAnnuelPage = lazy(() => import('@/features/bilan-annuel/BilanAnnuelPage'));
 const ClassesListPage = lazy(() => import('@/features/classes/ClassesListPage'));
 const ClassDetailPage = lazy(() => import('@/features/classes/ClassDetailPage'));
@@ -70,6 +71,7 @@ export function AppRoutes() {
             <Route path="eleves" element={<StudentsListPage />} />
             <Route path="eleves/:studentId" element={<StudentDetailPage />} />
             <Route path="presence" element={<AttendanceOverviewPage />} />
+            <Route path="cahier-de-texte" element={<CahierRegistrePage />} />
             <Route path="presence/demandes" element={<AbsenceReviewPage />} />
             <Route path="presence/absences-du-jour" element={<AbsencesTodayByClassPage />} />
             <Route path="presence/classes/:classId" element={<AttendanceClassPage />} />

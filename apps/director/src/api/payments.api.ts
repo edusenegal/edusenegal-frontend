@@ -1,7 +1,7 @@
 import { request, sessionContext } from '@/api/client';
 import { resolveYearId } from '@/api/context';
 import { AppError } from '@/services/errors';
-import { isoToFR } from '@/utils/format';
+import { isoToFR, isoToFRDateTime } from '@/utils/format';
 import type { ClassPaymentStatsDto, SchoolFinancialStatsDto } from '@/types/api';
 import type { PaymentConfigPort } from '@/services/ports';
 import type { PaymentChannel, PaymentConfig, PaymentType, StudentPayment } from '@/types/domain';
@@ -177,6 +177,10 @@ export function createPaymentsApi(): Pick<
         { query: { schoolId, yearId } },
       );
       return (dtos ?? [])
+        // Tri sur l'horodatage ISO BRUT (chronologique, à la seconde) avant
+        // formatage — l'ancien tri portait sur "JJ/MM/AAAA" formaté, non chrono.
+        .slice()
+        .sort((a, b) => (b.paidDate ?? '').localeCompare(a.paidDate ?? ''))
         .map((d) => ({
           id: d.id,
           type: d.type ? (TYPE_FROM_API[d.type] ?? null) : null,
@@ -187,10 +191,10 @@ export function createPaymentsApi(): Pick<
           period: d.period ?? null,
           installmentNumber: d.installmentNumber ?? 0,
           totalInstallments: d.totalInstallments ?? 0,
-          paidDate: d.paidDate ? isoToFR(d.paidDate.slice(0, 10)) : null,
+          // Date + heure exacte (l'heure était jusqu'ici tronquée).
+          paidDate: d.paidDate ? isoToFRDateTime(d.paidDate) : null,
           receiptUrl: d.receiptUrl ?? null,
-        }))
-        .sort((a, b) => (b.paidDate ?? '').localeCompare(a.paidDate ?? ''));
+        }));
     },
 
     async getClassStats(studentIds: string[], classId?: string) {

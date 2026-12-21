@@ -5,6 +5,7 @@
  * implémente contre le backend réel (voir le README, section "Architecture").
  */
 
+import type { CahierEntry, UpsertCahierEntryInput } from '@/types/cahier';
 import type {
   AppNotification,
   AssessmentType,
@@ -291,7 +292,16 @@ export interface AcademicConfigPort {
   getEffective(classId?: string): Promise<AcademicConfigInfo | null>;
 }
 
+export interface CahierPort {
+  /** Séances du cahier de texte d'une classe (filtre matière optionnel). */
+  listByClass(classId: string, subjectId?: string): Promise<CahierEntry[]>;
+  /** Création (sans id) ou mise à jour (avec id) — rejetée si séance verrouillée. */
+  upsert(input: UpsertCahierEntryInput): Promise<CahierEntry>;
+  remove(id: string): Promise<void>;
+}
+
 export interface Services {
+  cahier: CahierPort;
   auth: AuthPort;
   school: SchoolPort;
   subjects: SubjectsPort;

@@ -8,6 +8,8 @@ import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
 import { toast } from '@/services/toast';
 import type { Mention, StudentPayment } from '@/types/domain';
+import { PaymentReceipt } from './PaymentReceipt';
+import { CHANNEL_LABELS } from '@/features/payments/pricing';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import { StudentEditSheet } from './StudentEditSheet';
 import { AdminResetPasswordSheet } from '@/features/auth/AdminResetPasswordSheet';
@@ -38,7 +40,7 @@ const STATUS_LABEL = { actif: 'Actif', suspendu: 'Suspendu', transfere: 'Transf�
 export default function StudentDetailPage() {
   const { studentId = '' } = useParams();
   const navigate = useNavigate();
-  const { students, classes, academicResults, paymentConfig } = useServices();
+  const { students, classes, academicResults, paymentConfig, school } = useServices();
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const [editOpen, setEditOpen] = useState(false);
@@ -100,6 +102,34 @@ export default function StudentDetailPage() {
     queryFn: () => paymentConfig.getStudentPayments(studentId),
     enabled: !!s,
   });
+  const schoolQuery = useQuery({ queryKey: ['school'], queryFn: () => school.getSchool() });
+  const [receiptPmt, setReceiptPmt] = useState<StudentPayment | null>(null);
+
+  const PRINT_CSS = `@media print {
+    body { background: #fff !important; }
+    body * { visibility: hidden !important; }
+    #receipt-print, #receipt-print * { visibility: visible !important; }
+    #receipt-print { position: fixed; left: 0; top: 0; width: 100%; padding: 24px 0; }
+  }`;
+
+  async function shareReceipt() {
+    if (!receiptPmt || !s) return;
+    const summary = [
+      `Reçu SénÉtude — ${s.prenom} ${s.nom} (${s.classe})`,
+      `${receiptPmt.period ?? 'Paiement'} · ${fmtXOF(receiptPmt.amountFcfa)}`,
+      `${receiptPmt.paidDate ?? ''}${receiptPmt.reference ? ` · Réf ${receiptPmt.reference}` : ''}`,
+    ].join('\n');
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({ title: 'Reçu de paiement', text: summary });
+      } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(summary);
+        toast.success('Détails du reçu copiés.');
+      }
+    } catch {
+      /* partage annulé par l'utilisateur */
+    }
+  }
   const rateQuery = useQuery({
     queryKey: ['student-rate', studentId, s?.classeId ?? ''],
     queryFn: () => paymentConfig.getPaymentRatesForStudents([studentId], s?.classeId || undefined),
@@ -339,7 +369,10 @@ export default function StudentDetailPage() {
                       {(paymentsQuery.data ?? []).map((pmt: StudentPayment, i) => (
                         <div
                           key={pmt.id}
-                          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: i === 0 ? 'none' : '1px solid var(--color-border)' }}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setReceiptPmt(pmt)}
+                          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: i === 0 ? 'none' : '1px solid var(--color-border)', cursor: 'pointer' }}
                         >
                           <PaymentChannelIcon channel={pmt.channel} size={28} />
                           <div style={{ flex: 1, minWidth: 0 }}>
@@ -352,9 +385,11 @@ export default function StudentDetailPage() {
                           <div style={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtXOF(pmt.amountFcfa)}</div>
                           <Badge tone={PAY_STATUS_TONE[pmt.status] ?? 'neutral'}>{PAY_STATUS_LABEL[pmt.status] ?? pmt.status}</Badge>
                           {pmt.receiptUrl ? (
-                            <Button variant="ghost" size="sm" onClick={() => setReceiptUrl(pmt.receiptUrl)}>
-                              Reçu
-                            </Button>
+                            <span onClick={(e) => e.stopPropagation()}>
+                              <Button variant="ghost" size="sm" onClick={() => setReceiptUrl(pmt.receiptUrl)}>
+                                Reçu
+                              </Button>
+                            </span>
                           ) : null}
                         </div>
                       ))}
@@ -480,6 +515,55 @@ export default function StudentDetailPage() {
           </Select>
         </Field>
         {assignError ? <p className="form-error">{assignError}</p> : null}
+      </Sheet>
+
+      <Sheet title="Reçu de paiement" open={receiptPmt != null} onClose={() => setReceiptPmt(null)} width="lg">
+        {receiptPmt && s ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <style>{PRINT_CSS}</style>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              <Button variant="ghost" size="sm" onClick={() => void shareReceipt()}>
+                Partager
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => window.print()}>
+                Exporter en PDF
+              </Button>
+            </div>
+            <div id="receipt-print" className="receipt-print-root" style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
+              <PaymentReceipt
+                variant="facture"
+                data={{
+                  schoolName: schoolQuery.data?.name ?? '',
+                  studentName: `${s.prenom} ${s.nom}`,
+                  classe: s.classe,
+                  matricule: null,
+                  objet: receiptPmt.period ?? '\u2014',
+                  echeance:
+                    receiptPmt.totalInstallments > 1
+                      ? `${receiptPmt.installmentNumber} / ${receiptPmt.totalInstallments}`
+                      : null,
+                  amountFcfa: receiptPmt.amountFcfa,
+                  channel: receiptPmt.channel,
+                  channelLabel: receiptPmt.channel ? CHANNEL_LABELS[receiptPmt.channel] : '\u2014',
+                  reference: receiptPmt.reference,
+                  dateTime: receiptPmt.paidDate ?? '\u2014',
+                  statusLabel: PAY_STATUS_LABEL[receiptPmt.status] ?? receiptPmt.status,
+                  statusTone: PAY_STATUS_TONE[receiptPmt.status] ?? 'neutral',
+                }}
+              />
+            </div>
+            {receiptPmt.receiptUrl ? (
+              <a
+                href={receiptPmt.receiptUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{ fontSize: 13, color: 'var(--color-text-muted)', alignSelf: 'center' }}
+              >
+                Voir le reçu original
+              </a>
+            ) : null}
+          </div>
+        ) : null}
       </Sheet>
 
       <Sheet title="Reçu de paiement" open={receiptUrl != null} onClose={() => setReceiptUrl(null)} width="lg">

@@ -16,6 +16,11 @@ function notStubbed(name: string) {
 
 export function createServiceDoubles(overrides: Partial<Services> = {}): Services {
   const base: Services = {
+    cahier: {
+      listByClass: notStubbed('cahier.listByClass'),
+      visa: notStubbed('cahier.visa'),
+      listRegister: notStubbed('cahier.listRegister'),
+    },
     auth: {
       login: notStubbed('auth.login'),
       logout: notStubbed('auth.logout'),

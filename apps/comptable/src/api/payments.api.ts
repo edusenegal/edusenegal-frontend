@@ -1,5 +1,5 @@
 import { request, sessionContext } from '@/api/client';
-import { resolveYearId } from '@/api/context';
+import { resolveYearId, fetchSchoolClasses } from '@/api/context';
 import type {
   ApiPage,
   ClassPaymentStatsDto,
@@ -9,6 +9,7 @@ import type {
   PaymentTransactionResponseDto,
   RecordCashRequestDto,
   UserResponseDto,
+  AcademicYearDto,
 } from '@/types/api';
 import type { PaymentsPort } from '@/services/ports';
 import type { IncomeRow, Paged, PaymentChannel, PaymentTransaction, PaymentType } from '@/types/domain';
@@ -54,7 +55,7 @@ const CHANNEL_TO_API: Record<PaymentChannel, ApiPaymentChannel> = {
 function isoDateTimeToFR(iso: string | null): string | null {
   if (!iso) return null;
   const datePart = iso.slice(0, 10);
-  const timePart = iso.slice(11, 16);
+  const timePart = iso.slice(11, 19);
   return timePart ? `${isoToFR(datePart)} ${timePart}` : isoToFR(datePart);
 }
 
@@ -80,7 +81,8 @@ export function fromApiTransaction(dto: PaymentTransactionResponseDto): PaymentT
     echeanceNumero: dto.installmentNumber,
     echeancesTotal: dto.totalInstallments,
     dateEcheance: dto.dueDate ? isoToFR(dto.dueDate) : null,
-    datePaiement: dto.paidDate ? isoToFR(dto.paidDate) : null,
+    datePaiement: isoDateTimeToFR(dto.paidDate),
+    reference: dto.externalRef ?? null,
     receiptUrl: dto.receiptUrl,
     scholarshipId: dto.scholarshipId,
     soldeAvantFcfa: dto.balanceBeforeFcfa ?? null,
@@ -151,7 +153,7 @@ export function createPaymentsApi(): PaymentsPort {
     async getIncomes(filters): Promise<Paged<IncomeRow>> {
       const { schoolId } = sessionContext();
       const yearId = await resolveYearId();
-      const [page, students] = await Promise.all([
+      const [page, students, classes, activeYear] = await Promise.all([
         request<ApiPage<PaymentTransactionResponseDto & { studentId: string }>>('/api/v1/payments/incomes', {
           query: {
             schoolId,
@@ -164,18 +166,33 @@ export function createPaymentsApi(): PaymentsPort {
             size: filters?.size ?? 20,
           },
         }),
-        // Résolution des noms d'élèves (le backend ne renvoie que l'id).
+        // Élèves (nom + matricule) — le backend ne renvoie que l'id.
         request<UserResponseDto[]>(`/api/v1/users/school/${encodeURIComponent(schoolId)}`, {
           query: { role: 'STUDENT' },
         }).catch(() => [] as UserResponseDto[]),
+        // Classes — pour résoudre la classe de l'élève.
+        fetchSchoolClasses(schoolId).catch(() => []),
+        // Année scolaire active (libellé).
+        request<AcademicYearDto>(`/api/v1/schools/${encodeURIComponent(schoolId)}/academic-years/active`).catch(
+          () => null as AcademicYearDto | null,
+        ),
       ]);
-      const nameById = new Map(students.map((u) => [u.id, `${u.firstName} ${u.lastName}`]));
+      const userById = new Map(students.map((u) => [u.id, u]));
+      const classByStudent = new Map<string, string>();
+      for (const c of classes) for (const sid of c.studentIds) classByStudent.set(sid, c.fullName);
+      const anneeScolaire = activeYear?.label ?? '';
       return {
-        content: page.content.map((dto) => ({
-          ...fromApiTransaction(dto),
-          studentId: dto.studentId,
-          studentNom: nameById.get(dto.studentId) ?? dto.studentId,
-        })),
+        content: page.content.map((dto) => {
+          const u = userById.get(dto.studentId);
+          return {
+            ...fromApiTransaction(dto),
+            studentId: dto.studentId,
+            studentNom: u ? `${u.firstName} ${u.lastName}` : dto.studentId,
+            classe: classByStudent.get(dto.studentId) ?? '—',
+            matricule: u?.studentCardId ?? null,
+            anneeScolaire,
+          };
+        }),
         total: page.totalElements,
         totalPages: page.totalPages,
         page: page.number,

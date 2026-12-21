@@ -1,5 +1,6 @@
 import { createAttendanceApi } from '@/api/attendance.api';
 import { createAuthApi } from '@/api/auth.api';
+import { createCahierApi } from '@/api/cahier.api';
 import { createComplaintsApi } from '@/api/complaints.api';
 import { createCourseDocumentsApi } from '@/api/courseDocuments.api';
 import { createExamsApi } from '@/api/exams.api';
@@ -24,6 +25,7 @@ import type { Services } from '@/services/ports';
 export function createApiServices(): Services {
   return {
     auth: createAuthApi(),
+    cahier: createCahierApi(),
     school: createSchoolApi(),
     subjects: createSubjectsApi(),
     myClasses: createMyClassesApi(),

@@ -27,6 +27,22 @@ export function isoToFR(iso: string): string {
   return `${d}/${m}/${y}`;
 }
 
+/**
+ * Timestamp ISO ("2026-12-11T14:32:05") → "11/12/2026 à 14:32".
+ *
+ * Analyse la chaîne sans `new Date()` : le backend envoie un LocalDateTime sans
+ * fuseau (heure murale de l'école), que `new Date()` décalerait. Sans partie
+ * horaire, retombe sur la date seule.
+ */
+export function isoToFRDateTime(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const [datePart, timePart] = iso.split('T');
+  const date = isoToFR(datePart ?? '');
+  if (!timePart) return date;
+  const hm = timePart.slice(0, 5);
+  return /^\d{2}:\d{2}$/.test(hm) ? `${date} à ${hm}` : date;
+}
+
 /** "05/11/2026" (affichage) → "2026-11-05" (input type="date", tri). */
 export function frToISO(fr: string): string {
   if (!fr) return '';

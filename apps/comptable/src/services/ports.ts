@@ -195,6 +195,10 @@ export interface SalaryPaymentsPort {
       modePaiement?: PaymentChannel;
       /** Numéro de téléphone pour wave/orange_money — celui du personnel par défaut si omis. */
       destinationPaiement?: string;
+      /** Agent déclaré soumis aux cotisations (IPRES/IR/TRIMF) ? Défaut false (vacataire payé net). */
+      soumisCotisations?: boolean;
+      /** Nombre de parts (charges de famille) pour l'IR. Défaut 1. */
+      nombreParts?: number;
     }[];
   }): Promise<SalaryRequest>;
   /** Backend : `POST /api/v1/accounting/salary-requests/{id}/submit`. */
