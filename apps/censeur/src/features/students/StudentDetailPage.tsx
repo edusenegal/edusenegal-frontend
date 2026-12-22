@@ -8,6 +8,7 @@ import { useServices } from '@/hooks/useServices';
 import { AppError } from '@/services/errors';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import { StudentEditSheet } from './StudentEditSheet';
+import { ParentsCard } from './ParentsCard';
 import { StudentGradesTab } from './StudentGradesTab';
 import styles from './StudentDetailPage.module.css';
 
@@ -164,6 +165,8 @@ export default function StudentDetailPage() {
                     </div>
                   </div>
                 </Card>
+
+                <ParentsCard studentId={studentId} />
 
                 <Card style={{ marginTop: 'var(--space-md)' }}>
                   <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>Pièces personnelles</h3>

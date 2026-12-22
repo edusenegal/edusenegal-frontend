@@ -135,7 +135,7 @@ export interface SchoolPort {
    * Téléphone/e-mail de l'établissement — `PUT /{schoolId}` (school-service),
    * mise à jour partielle (un champ omis reste inchangé côté backend).
    */
-  updateContactInfo(patch: { telephone?: string; email?: string }): Promise<School>;
+  updateContactInfo(patch: { telephone?: string; email?: string; ia?: string; ief?: string }): Promise<School>;
   listAcademicYears(): Promise<AcademicYear[]>;
   /**
    * Ouverture d'une nouvelle année scolaire — un seul envoi pour tout
@@ -456,6 +456,10 @@ export interface StudentsPort {
    * comme 0.
    */
   getAbsenceCounts(studentIds: string[]): Promise<Record<string, number>>;
+  getParents(studentId: string): Promise<import('@/types/domain').StudentParent[]>;
+  addParent(studentId: string, input: { firstName: string; lastName: string; phone: string; profession?: string }): Promise<void>;
+  updateParent(parentId: string, patch: { firstName?: string; lastName?: string; phone?: string; profession?: string }): Promise<void>;
+  removeParent(studentId: string, parentId: string): Promise<void>;
 }
 
 export interface SubjectsPort {

@@ -13,6 +13,7 @@ import { CHANNEL_LABELS } from '@/features/payments/pricing';
 import { PersonalDocumentsSection } from '@/components/documents/PersonalDocumentsSection';
 import { StudentEditSheet } from './StudentEditSheet';
 import { AdminResetPasswordSheet } from '@/features/auth/AdminResetPasswordSheet';
+import { ParentsCard } from '@/features/students/ParentsCard';
 import { StudentGradesTab } from './StudentGradesTab';
 import styles from './StudentDetailPage.module.css';
 
@@ -471,6 +472,8 @@ export default function StudentDetailPage() {
                     </div>
                   </div>
                 </Card>
+
+                <ParentsCard studentId={studentId} />
 
                 <Card style={{ marginTop: 'var(--space-md)' }}>
                   <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>Pièces personnelles</h3>

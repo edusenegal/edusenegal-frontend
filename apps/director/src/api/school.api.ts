@@ -32,6 +32,8 @@ function fromSchoolResponse(dto: SchoolResponseDto): School {
     type: dto.ownership === 'PUBLIC' ? 'public' : 'prive',
     niveau: 'lycee',
     region: dto.region ?? '—',
+    ia: dto.ia ?? null,
+    ief: dto.ief ?? null,
     adresse: dto.address ?? '—',
     telephone: dto.phone ?? '—',
     email: dto.email ?? '—',
@@ -149,6 +151,8 @@ export function createSchoolApi(): Pick<
       const body: UpdateSchoolRequestDto = {};
       if (patch.telephone !== undefined) body.phone = patch.telephone;
       if (patch.email !== undefined) body.email = patch.email;
+      if (patch.ia !== undefined) body.ia = patch.ia;
+      if (patch.ief !== undefined) body.ief = patch.ief;
       const dto = await request<SchoolResponseDto>(
         `/api/v1/schools/${encodeURIComponent(schoolId)}`,
         { method: 'PUT', body },

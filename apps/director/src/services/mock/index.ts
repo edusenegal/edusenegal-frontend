@@ -916,6 +916,15 @@ export function createMockServices(): Services {
       async getParents(): Promise<import('@/types/domain').StudentParent[]> {
         return respond([]);
       },
+      async addParent(): Promise<void> {
+        return;
+      },
+      async updateParent(): Promise<void> {
+        return;
+      },
+      async removeParent(): Promise<void> {
+        return;
+      },
       async create(input): Promise<Student> {
         // Classe optionnelle (nouvelle demande direction) — voir le
         // commentaire de `StudentsPort.create` : un élève peut être créé

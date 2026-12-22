@@ -58,6 +58,8 @@ export default function SettingsPage() {
 
   const [telephone, setTelephone] = useState('');
   const [email, setEmail] = useState('');
+  const [ia, setIa] = useState('');
+  const [ief, setIef] = useState('');
 
   useEffect(() => {
     if (schoolQuery.data) {
@@ -65,6 +67,8 @@ export default function SettingsPage() {
       setSecondaryColor(schoolQuery.data.secondaryColor);
       setTelephone(schoolQuery.data.telephone === '—' ? '' : schoolQuery.data.telephone);
       setEmail(schoolQuery.data.email === '—' ? '' : schoolQuery.data.email);
+      setIa(schoolQuery.data.ia ?? '');
+      setIef(schoolQuery.data.ief ?? '');
     }
   }, [schoolQuery.data]);
 
@@ -83,7 +87,7 @@ export default function SettingsPage() {
   });
 
   const contactMutation = useMutation({
-    mutationFn: () => school.updateContactInfo({ telephone, email }),
+    mutationFn: () => school.updateContactInfo({ telephone, email, ia, ief }),
     onSuccess: (updated) => queryClient.setQueryData(['school'], updated),
   });
 
@@ -127,6 +131,12 @@ export default function SettingsPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="contact@etablissement.sn"
                 />
+              </Field>
+              <Field label="Inspection d’Académie (IA)" hint="Affichée en en-tête du cahier de texte.">
+                <Input value={ia} onChange={(e) => setIa(e.target.value)} placeholder="Ex : IA de Louga" />
+              </Field>
+              <Field label="Inspection de l’Éducation et de la Formation (IEF)" hint="Affichée en en-tête du cahier de texte.">
+                <Input value={ief} onChange={(e) => setIef(e.target.value)} placeholder="Ex : IEF de Louga" />
               </Field>
               <Button
                 variant="primary"

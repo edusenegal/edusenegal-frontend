@@ -14,6 +14,10 @@ export interface School {
   type: SchoolType;
   niveau: 'lycee';
   region: string;
+  /** Inspection d'Académie (en-tête officiel du cahier de texte). */
+  ia: string | null;
+  /** Inspection de l'Éducation et de la Formation (en-tête officiel). */
+  ief: string | null;
   adresse: string;
   telephone: string;
   email: string;
@@ -222,6 +226,14 @@ export interface Student {
   retards: number;
   tauxPaiement: number; // %
   photoUrl: string | null;
+}
+
+export interface StudentParent {
+  id: string;
+  prenom: string;
+  nom: string;
+  tel: string;
+  profession?: string;
 }
 
 // ── Présence & absences élèves (items #400/#402) ────────────────────────────

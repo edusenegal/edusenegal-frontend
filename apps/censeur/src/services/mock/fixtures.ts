@@ -51,6 +51,8 @@ export const SCHOOL: School = {
   type: 'prive',
   niveau: 'lycee',
   region: 'Dakar',
+  ia: 'IA de Dakar',
+  ief: 'IEF Dakar-Plateau',
   adresse: 'Sacré-Cœur 3, Dakar',
   telephone: '+221 33 824 12 40',
   email: 'direction@lyceelesflamboyants.sn',

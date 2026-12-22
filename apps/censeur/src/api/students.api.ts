@@ -9,7 +9,7 @@ import type {
   UserResponseDto,
 } from '@/types/api';
 import type { StudentsPort } from '@/services/ports';
-import type { Student, StudentStatus } from '@/types/domain';
+import type { Student, StudentParent, StudentStatus } from '@/types/domain';
 import { frToISO, isoToFR } from '@/utils/format';
 
 interface ClassInfo {
@@ -97,7 +97,7 @@ async function findClassInfoForStudent(schoolId: string, studentId: string): Pro
  * (payment-service, nouvel endpoint bulk), les deux agrégés au niveau
  * CLASSE plutôt que par élève.
  */
-export function createStudentsApi(): Pick<StudentsPort, 'list' | 'listPage' | 'get' | 'create' | 'update' | 'remove' | 'getAbsenceCounts'> {
+export function createStudentsApi(): Pick<StudentsPort, 'list' | 'listPage' | 'get' | 'create' | 'update' | 'remove' | 'getAbsenceCounts' | 'getParents' | 'addParent' | 'updateParent' | 'removeParent'> {
   return {
     async list(classId?: string): Promise<Student[]> {
       const { schoolId } = sessionContext();
@@ -204,6 +204,50 @@ export function createStudentsApi(): Pick<StudentsPort, 'list' | 'listPage' | 'g
         method: 'DELETE',
         query: { schoolId },
       });
+    },
+
+    async getParents(studentId: string): Promise<StudentParent[]> {
+      const parents = await request<UserResponseDto[]>(
+        `/api/v1/users/${encodeURIComponent(studentId)}/parents`,
+      );
+      return parents.map((p) => ({
+        id: p.id,
+        prenom: p.firstName,
+        nom: p.lastName,
+        tel: p.phone ?? '—',
+        profession: p.profession ?? undefined,
+      }));
+    },
+
+    async addParent(studentId, input): Promise<void> {
+      await request<UserResponseDto>(`/api/v1/users/${encodeURIComponent(studentId)}/parents`, {
+        method: 'POST',
+        body: {
+          firstName: input.firstName,
+          lastName: input.lastName,
+          phone: input.phone,
+          profession: input.profession || undefined,
+        },
+      });
+    },
+
+    async updateParent(parentId, patch): Promise<void> {
+      await request<UserResponseDto>(`/api/v1/users/parents/${encodeURIComponent(parentId)}`, {
+        method: 'PUT',
+        body: {
+          firstName: patch.firstName,
+          lastName: patch.lastName,
+          phone: patch.phone,
+          profession: patch.profession,
+        },
+      });
+    },
+
+    async removeParent(studentId, parentId): Promise<void> {
+      await request<void>(
+        `/api/v1/users/${encodeURIComponent(studentId)}/parents/${encodeURIComponent(parentId)}`,
+        { method: 'DELETE' },
+      );
     },
 
     async getAbsenceCounts(studentIds: string[]): Promise<Record<string, number>> {

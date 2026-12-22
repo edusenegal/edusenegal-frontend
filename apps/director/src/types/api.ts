@@ -136,6 +136,7 @@ export interface UserResponseDto {
   hourlyRateFcfa?: number | null;
   mustChangePassword: boolean;
   studentCardId?: string;
+  profession?: string;
   activeSchoolId?: string;
   schoolIndicatif?: string;
   schools?: {
@@ -864,6 +865,8 @@ export interface SchoolResponseDto {
   sigle?: string | null;
   indicatif: string;
   region?: string;
+  ia?: string | null;
+  ief?: string | null;
   type: ApiSchoolType;
   ownership?: SchoolOwnership;
   logoUrl?: string | null;
@@ -887,6 +890,8 @@ export interface UpdateSchoolRequestDto {
   email?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  ia?: string;
+  ief?: string;
 }
 
 /**

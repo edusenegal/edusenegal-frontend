@@ -50,7 +50,9 @@ export function ScheduleGrid({
             </div>
             {(byDay.get(day) ?? []).map((slot, i) => {
               const isPast = slot.kind === 'cours' && slotEndDate(weekStart, day, slot.heureFin) < now;
-              const clickable = slot.kind === 'cours' && !isPast && Boolean(onSlotClick);
+              // Un créneau PASSÉ reste cliquable : le cahier de texte se
+              // consulte et se vise après le cours (feuille en lecture seule).
+              const clickable = slot.kind === 'cours' && Boolean(onSlotClick);
               return (
                 <div
                   key={i}
